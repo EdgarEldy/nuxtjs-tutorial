@@ -59,7 +59,7 @@ beforeEach(() => {
 afterEach(() => { cleanup(); vi.unstubAllGlobals() })
 
 describe('protected profile', () => {
-  it.each([['ADMIN'], []])('shows JWT claims and gates editing for roles %j', async (...roles) => {
+  it.each([{ roles: ['ADMIN'] }, { roles: [] as string[] }])('shows JWT claims and gates editing for roles $roles', async ({ roles }) => {
     const { view } = setup(roles)
     await view.findByText('Alex Lee')
     expect(view.getByText('PRODUCT:READ')).toBeTruthy()
