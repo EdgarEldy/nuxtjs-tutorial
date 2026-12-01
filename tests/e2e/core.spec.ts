@@ -29,3 +29,38 @@ test('verifies a restored session before showing the dashboard', async ({ page }
   await expect(page.getByText('Administration')).toBeVisible()
   expect(checks).toBe(1)
 })
+
+test('remote logout clears the matching persistent tab but not a temporary tab', async ({ page, context }) => {
+  await context.route('**/api/v1/auth/me', route =>
+    route.fulfill({ status: 200, json: { success: true, message: 'ok', data: {}, timestamp: '' } }),
+  )
+  await page.goto('/forbidden')
+  const persistentToken = await page.evaluate(() => {
+    const claims = { sub: 'alex', jti: 'persistent', roles: ['ADMIN'], permissions: [], exp: Math.floor(Date.now() / 1000) + 3600 }
+    const payload = btoa(JSON.stringify(claims)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
+    const token = `h.${payload}.s`
+    localStorage.setItem('nuxt-tutorial-token', token)
+    return token
+  })
+
+  const persistentTab = await context.newPage()
+  await persistentTab.goto('/')
+  await expect(persistentTab.getByText('Administration')).toBeVisible()
+
+  const temporaryTab = await context.newPage()
+  await temporaryTab.addInitScript(() => {
+    const claims = { sub: 'sam', jti: 'temporary', roles: ['ADMIN'], permissions: [], exp: Math.floor(Date.now() / 1000) + 3600 }
+    const payload = btoa(JSON.stringify(claims)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
+    sessionStorage.setItem('nuxt-tutorial-token', `h.${payload}.s`)
+    sessionStorage.setItem('nuxt-tutorial-session-mode', 'temporary')
+  })
+  await temporaryTab.goto('/')
+  await expect(temporaryTab.getByText('Administration')).toBeVisible()
+
+  await page.evaluate((token) => {
+    if (localStorage.getItem('nuxt-tutorial-token') === token) localStorage.removeItem('nuxt-tutorial-token')
+  }, persistentToken)
+  await expect(persistentTab.getByText('Administration')).toHaveCount(0)
+  await expect(persistentTab.getByRole('link', { name: 'Sign in' })).toBeVisible()
+  await expect(temporaryTab.getByText('Administration')).toBeVisible()
+})
