@@ -7,7 +7,7 @@ import { useRegisterMutation } from '../composables/useAuthMutations'
 import PasswordVisibilityToggle from '../components/PasswordVisibilityToggle.vue'
 
 // The auth layout supplies the shared centered card.
-definePageMeta({ layout: 'auth' })
+definePageMeta({ layout: 'auth', middleware: [] })
 const schema = z.object({
   first_name: z.string().trim().min(1),
   last_name: z.string().trim().min(1),
