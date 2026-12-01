@@ -34,8 +34,13 @@ describe('auth session store', () => {
     expect(localStorage.getItem('nuxt-tutorial-token')).toBe(token)
     expect(store.jti).toBe('first')
     expect(store.isAuthenticated).toBe(true)
+    expect(store.hasRole('ADMIN')).toBe(false)
+    expect(store.hasPermission('PRODUCT:READ')).toBe(false)
+    expect(store.isAdmin).toBe(false)
+    store.verified = true
     expect(store.hasRole('ADMIN')).toBe(true)
     expect(store.hasPermission('PRODUCT:READ')).toBe(true)
+    expect(store.isAdmin).toBe(true)
     expect(store.hasPermission('PRODUCT:DELETE')).toBe(false)
   })
 
@@ -71,6 +76,29 @@ describe('auth session store', () => {
     expect(store.setToken(tokenFor(''))).toBe(false)
     expect(store.setToken(tokenFor('expired', Math.floor(Date.now() / 1000) - 1))).toBe(false)
     expect(store.isAuthenticated).toBe(false)
+  })
+
+  it('invalidates only the matching persistent session without removing a newer token', () => {
+    const store = useAuthStore()
+    const current = tokenFor('first')
+    const replacement = tokenFor('replacement')
+    store.setToken(current)
+    store.verified = true
+    localStorage.setItem('nuxt-tutorial-token', replacement)
+    expect(store.invalidatePersistentSession(replacement)).toBe(false)
+    expect(store.token).toBe(current)
+    expect(store.invalidatePersistentSession(current)).toBe(true)
+    expect(store.token).toBeNull()
+    expect(store.isAdmin).toBe(false)
+    expect(localStorage.getItem('nuxt-tutorial-token')).toBe(replacement)
+  })
+
+  it('does not invalidate a temporary session when a persistent token is removed', () => {
+    const store = useAuthStore()
+    const token = tokenFor('temporary')
+    store.setToken(token, false)
+    expect(store.invalidatePersistentSession(token)).toBe(false)
+    expect(store.token).toBe(token)
   })
 
   it('rejects the session if tab storage cannot be written', () => {
