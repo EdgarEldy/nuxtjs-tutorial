@@ -7,7 +7,7 @@ import { useResetPasswordMutation } from '../composables/useAuthMutations'
 import PasswordVisibilityToggle from '../components/PasswordVisibilityToggle.vue'
 
 // Nuxt associates this route with the authentication layout at build time.
-definePageMeta({ layout: 'auth' })
+definePageMeta({ layout: 'auth', middleware: [] })
 const schema = z.object({ new_password: z.string().min(1), confirm_password: z.string().min(1) })
 type FormValues = z.infer<typeof schema>
 const values = reactive<FormValues>({ new_password: '', confirm_password: '' })
