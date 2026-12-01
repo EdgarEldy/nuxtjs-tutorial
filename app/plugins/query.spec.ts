@@ -22,11 +22,19 @@ function tokenFor(jti: string): string {
 
 describe('query plugin', () => {
   let factory: (app: TestApp) => { provide: { queryClient: QueryClient } }
+  let sessionFactory: (app: {
+    $pinia: Pinia
+    $api: object
+    vueApp: { onUnmount: (callback: () => void) => void }
+    hook: () => void
+  }) => unknown
 
   beforeAll(async () => {
     vi.stubGlobal('defineNuxtPlugin', (callback: unknown) => callback)
     const plugin = await import('./query')
     factory = plugin.default as unknown as typeof factory
+    const sessionPlugin = await import('./session.client')
+    sessionFactory = sessionPlugin.default as unknown as typeof sessionFactory
   })
 
   beforeEach(() => {
@@ -48,6 +56,35 @@ describe('query plugin', () => {
     expect(queryClient.getQueryData(['customers', 'old'])).toBeUndefined()
     expect(queryClient.getQueryData(['categories'])).toEqual(['books'])
     auth.clearToken()
+    queryClient.clear()
+  })
+
+  it('clears private data only when a remote logout matches this persistent session', async () => {
+    const pinia = createPinia()
+    setActivePinia(pinia)
+    const auth = useAuthStore(pinia)
+    const token = tokenFor('current')
+    auth.setToken(token)
+    const { queryClient } = factory({ $pinia: pinia, vueApp: { use: vi.fn() }, payload: {} }).provide
+    let cleanup = () => {}
+    sessionFactory({
+      $pinia: pinia, $api: {}, hook: () => {},
+      vueApp: { onUnmount: callback => { cleanup = callback } },
+    })
+    await queryClient.fetchQuery({ queryKey: ['categories'], queryFn: async () => ['books'], meta: { public: true } })
+    queryClient.setQueryData(['customers', 'current'], ['private'])
+
+    window.dispatchEvent(new StorageEvent('storage', {
+      key: 'nuxt-tutorial-token', oldValue: tokenFor('other'), newValue: null, storageArea: localStorage,
+    }))
+    expect(queryClient.getQueryData(['customers', 'current'])).toEqual(['private'])
+    localStorage.removeItem('nuxt-tutorial-token')
+    window.dispatchEvent(new StorageEvent('storage', {
+      key: 'nuxt-tutorial-token', oldValue: token, newValue: null, storageArea: localStorage,
+    }))
+    expect(queryClient.getQueryData(['customers', 'current'])).toBeUndefined()
+    expect(queryClient.getQueryData(['categories'])).toEqual(['books'])
+    cleanup()
     queryClient.clear()
   })
 })
