@@ -42,12 +42,14 @@ describe('admin middleware', () => {
   it('denies a verified user without ADMIN', async () => {
     verify.mockResolvedValue(true)
     useAuthStore().setToken(tokenFor(['CUSTOMER']))
+    useAuthStore().verified = true
     expect(await guard({ fullPath: '/admin/users' })).toBe('/forbidden')
   })
 
   it('allows a verified ADMIN', async () => {
     verify.mockResolvedValue(true)
     useAuthStore().setToken(tokenFor(['ADMIN']))
+    useAuthStore().verified = true
     expect(await guard({ fullPath: '/admin/users' })).toBeUndefined()
   })
 })
