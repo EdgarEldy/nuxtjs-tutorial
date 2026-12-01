@@ -6,7 +6,7 @@ import { AppError } from '../../../../app/types/api'
 import { useActivateAccountMutation } from '../composables/useAuthMutations'
 
 // Nuxt associates this route with the shared authentication layout.
-definePageMeta({ layout: 'auth' })
+definePageMeta({ layout: 'auth', middleware: [] })
 const schema = z.object({ email: z.string().email(), activation_code: z.string().regex(/^\d{6}$/) })
 type FormValues = z.infer<typeof schema>
 const route = useRoute()
