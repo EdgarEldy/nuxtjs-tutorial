@@ -6,6 +6,7 @@ import { useAuthStore } from '../../../../app/stores/auth'
 import { AppError } from '../../../../app/types/api'
 import { safeReturnUrl } from '../../../../app/utils/returnUrl'
 import { useLoginMutation } from '../composables/useAuthMutations'
+import PasswordVisibilityToggle from '../components/PasswordVisibilityToggle.vue'
 
 // Nuxt reads page metadata at build time to select the auth layout.
 definePageMeta({ layout: 'auth' })
@@ -15,6 +16,7 @@ type FormValues = z.infer<typeof schema>
 const values = reactive<FormValues>({ email: '', password: '' })
 const form = ref<VForm>()
 const rememberMe = ref(true)
+const passwordVisible = ref(false)
 const fieldErrors = ref<Record<string, string>>({})
 const errorMessage = ref('')
 const mutation = useLoginMutation()
@@ -76,7 +78,11 @@ async function submit(): Promise<void> {
     <v-alert v-if="errorMessage" type="error" variant="tonal" class="mb-5" role="alert">{{ errorMessage }}</v-alert>
     <v-form ref="form" @submit.prevent="submit">
       <v-text-field v-model="values.email" label="Email" type="email" autocomplete="email" variant="outlined" :rules="rules.email" :error-messages="fieldErrors.email" />
-      <v-text-field v-model="values.password" label="Password" type="password" autocomplete="current-password" variant="outlined" :rules="rules.password" :error-messages="fieldErrors.password" />
+      <v-text-field v-model="values.password" label="Password" :type="passwordVisible ? 'text' : 'password'" autocomplete="current-password" variant="outlined" :rules="rules.password" :error-messages="fieldErrors.password">
+        <template #append-inner>
+          <PasswordVisibilityToggle :visible="passwordVisible" label="Password" @toggle="passwordVisible = !passwordVisible" />
+        </template>
+      </v-text-field>
       <v-checkbox v-model="rememberMe" label="Remember me" density="compact" hide-details />
       <div class="text-right mb-5"><NuxtLink to="/forgot-password">Forgot password?</NuxtLink></div>
       <v-btn type="submit" color="primary" block :loading="mutation.isPending.value" :disabled="mutation.isPending.value">Sign in</v-btn>
