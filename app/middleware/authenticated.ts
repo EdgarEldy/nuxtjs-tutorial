@@ -8,5 +8,5 @@ import { safeReturnUrl } from '../utils/returnUrl'
 export default defineNuxtRouteMiddleware(async (to) => {
   // Nuxt middleware can run before mounting, so restoration alone is not sufficient.
   if (import.meta.client && await useNuxtApp().$session.verify()) return
-  return navigateTo({ path: '/login', query: { returnUrl: safeReturnUrl(to.fullPath) } })
+  return navigateTo(`/login?returnUrl=${encodeURIComponent(safeReturnUrl(to.fullPath))}`)
 })
