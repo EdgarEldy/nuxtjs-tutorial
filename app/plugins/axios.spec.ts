@@ -42,11 +42,12 @@ describe('Nuxt Axios clients', () => {
   const navigate = vi.fn()
   const show = vi.fn()
   let cleanups: Array<() => void> = []
+  let route: { path: string; fullPath: string; query: Record<string, string> }
 
   beforeAll(async () => {
     vi.stubGlobal('defineNuxtPlugin', (callback: unknown) => callback)
     vi.stubGlobal('useRuntimeConfig', () => ({ public: { apiBaseUrl: '/api/v1' }, apiBaseUrl: 'http://localhost:8080/api/v1' }))
-    vi.stubGlobal('useRouter', () => ({ currentRoute: { value: { fullPath: '/orders?page=2' } } }))
+    vi.stubGlobal('useRouter', () => ({ currentRoute: { value: route } }))
     vi.stubGlobal('navigateTo', navigate)
     vi.stubGlobal('useSnackbar', () => ({ show }))
     const plugin = await import('./axios')
@@ -62,6 +63,7 @@ describe('Nuxt Axios clients', () => {
     navigate.mockReset()
     show.mockReset()
     cleanups = []
+    route = { path: '/orders', fullPath: '/orders?page=2', query: {} }
   })
 
   afterEach(() => {
@@ -133,6 +135,16 @@ describe('Nuxt Axios clients', () => {
     await expect(api.get('/protected', { adapter })).rejects.toMatchObject({ kind: 'UNAUTHENTICATED' })
     expect(store.token).toBeNull()
     expect(navigate).toHaveBeenCalledWith('/login?returnUrl=%2Forders%3Fpage%3D2')
+  })
+
+  it('preserves the original destination when verification fails on login', async () => {
+    route = { path: '/login', fullPath: '/login?returnUrl=%2Fprofile%3Ftab%3Ddetails', query: { returnUrl: '/profile?tab=details' } }
+    const { store, api } = clients()
+    store.setToken(tokenFor('first'))
+    const adapter: AxiosAdapter = async request => { throw unauthorized(request) }
+    await expect(api.get('/auth/me', { adapter })).rejects.toMatchObject({ kind: 'UNAUTHENTICATED' })
+    expect(store.token).toBeNull()
+    expect(navigate).toHaveBeenCalledWith('/login?returnUrl=%2Fprofile%3Ftab%3Ddetails')
   })
 
   it('notifies once when the verification 401 clears the current session', async () => {
