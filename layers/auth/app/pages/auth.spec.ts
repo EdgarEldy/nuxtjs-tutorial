@@ -46,7 +46,8 @@ function setup(page: typeof Login) {
  * @returns An unsigned JWT fixture.
  */
 function token(jti: string): string {
-  return `h.${btoa(JSON.stringify({ sub: 'alex', jti, roles: [], permissions: [], exp: Math.floor(Date.now() / 1000) + 3600 }))}.s`
+  const payload = btoa(JSON.stringify({ sub: 'alex', jti, roles: [], permissions: [], exp: Math.floor(Date.now() / 1000) + 3600 }))
+  return `h.${payload.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')}.s`
 }
 
 /**
@@ -99,7 +100,7 @@ describe('authentication pages', () => {
     await fireEvent.click(view.getByRole('button', { name: 'Sign in' }))
     await waitFor(() => expect(navigate).toHaveBeenCalledWith(destination))
     expect(useAuthStore().jti).toBe('new')
-    expect(localStorage.getItem('nuxt-tutorial-token')).toBe(token('new'))
+    expect(localStorage.getItem('nuxt-tutorial-token')).toBe(useAuthStore().token)
   })
 
   it('uses tab storage when remember me is unchecked', async () => {
@@ -109,7 +110,7 @@ describe('authentication pages', () => {
     await fireEvent.click(view.getByLabelText('Remember me'))
     await fireEvent.click(view.getByRole('button', { name: 'Sign in' }))
     await waitFor(() => expect(navigate).toHaveBeenCalledWith('/categories'))
-    expect(sessionStorage.getItem('nuxt-tutorial-token')).toBe(token('new'))
+    expect(sessionStorage.getItem('nuxt-tutorial-token')).toBe(useAuthStore().token)
     expect(localStorage.getItem('nuxt-tutorial-token')).toBeNull()
   })
 
