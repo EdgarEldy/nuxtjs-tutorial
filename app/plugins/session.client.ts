@@ -1,10 +1,30 @@
 import { useAuthStore } from '../stores/auth'
 
+const TOKEN_STORAGE_KEY = 'nuxt-tutorial-token'
+
 // Client-only plugins are never evaluated while Nuxt renders a public page on the server.
 export default defineNuxtPlugin((nuxtApp) => {
   const auth = useAuthStore(nuxtApp.$pinia)
-  let checkingToken: string | null = null
+  let checkingRevision: number | null = null
   let pending: Promise<boolean> | null = null
+
+  /**
+   * Invalidates only the persistent session removed by another browser tab.
+   * @param event - The browser's cross-document storage change.
+   * @returns Nothing; unrelated and tab-scoped sessions are left untouched.
+   */
+  function onStorage(event: StorageEvent): void {
+    if (import.meta.client && event.storageArea === localStorage &&
+      event.key === TOKEN_STORAGE_KEY && event.newValue === null && event.oldValue) {
+      auth.invalidatePersistentSession(event.oldValue)
+    }
+  }
+
+  if (import.meta.client) {
+    // Storage events arrive only in other documents, not in the tab that made the change.
+    window.addEventListener('storage', onStorage)
+    nuxtApp.vueApp.onUnmount(() => window.removeEventListener('storage', onStorage))
+  }
 
   /**
    * Verifies restored credentials before protected data can be displayed.
@@ -15,17 +35,18 @@ export default defineNuxtPlugin((nuxtApp) => {
     const token = auth.isAuthenticated ? auth.token : null
     if (!token) return false
     if (auth.verified) return true
-    if (pending && checkingToken === token) return pending
+    const revision = auth.sessionRevision
+    if (pending && checkingRevision === revision) return pending
 
-    checkingToken = token
+    checkingRevision = revision
     const request = (async () => {
       try {
         await nuxtApp.$api.get('/auth/me', { timeout: 10_000 })
-        if (auth.token !== token) return false
+        if (auth.token !== token || auth.sessionRevision !== revision) return false
         auth.verified = true
         return true
       } catch {
-        if (auth.token === token) {
+        if (auth.token === token && auth.sessionRevision === revision) {
           auth.clearToken()
           nuxtApp.runWithContext(() => useSnackbar().show('Session verification failed. Please sign in again.', 'error'))
         }
@@ -38,7 +59,7 @@ export default defineNuxtPlugin((nuxtApp) => {
     } finally {
       if (pending === request) {
         pending = null
-        checkingToken = null
+        checkingRevision = null
       }
     }
   }
