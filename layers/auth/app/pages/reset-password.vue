@@ -4,6 +4,7 @@ import type { VForm } from 'vuetify/components'
 import { z } from 'zod'
 import { AppError } from '../../../../app/types/api'
 import { useResetPasswordMutation } from '../composables/useAuthMutations'
+import PasswordVisibilityToggle from '../components/PasswordVisibilityToggle.vue'
 
 // Nuxt associates this route with the authentication layout at build time.
 definePageMeta({ layout: 'auth' })
@@ -11,6 +12,8 @@ const schema = z.object({ new_password: z.string().min(1), confirm_password: z.s
 type FormValues = z.infer<typeof schema>
 const values = reactive<FormValues>({ new_password: '', confirm_password: '' })
 const form = ref<VForm>()
+const passwordVisible = ref(false)
+const confirmPasswordVisible = ref(false)
 const fieldErrors = ref<Record<string, string>>({})
 const errorMessage = ref('')
 const route = useRoute()
@@ -58,8 +61,12 @@ async function submit(): Promise<void> {
     <p class="mb-6">Choose a new password for your account</p>
     <v-alert v-if="errorMessage" type="error" variant="tonal" class="mb-5">{{ errorMessage }}</v-alert>
     <v-form ref="form" @submit.prevent="submit">
-      <v-text-field v-model="values.new_password" label="New password" type="password" autocomplete="new-password" variant="outlined" :rules="rules.new_password" :error-messages="fieldErrors.new_password" />
-      <v-text-field v-model="values.confirm_password" label="Confirm password" type="password" autocomplete="new-password" variant="outlined" :rules="rules.confirm_password" :error-messages="fieldErrors.confirm_password" />
+      <v-text-field v-model="values.new_password" label="New password" :type="passwordVisible ? 'text' : 'password'" autocomplete="new-password" variant="outlined" :rules="rules.new_password" :error-messages="fieldErrors.new_password">
+        <template #append-inner><PasswordVisibilityToggle :visible="passwordVisible" label="New password" @toggle="passwordVisible = !passwordVisible" /></template>
+      </v-text-field>
+      <v-text-field v-model="values.confirm_password" label="Confirm password" :type="confirmPasswordVisible ? 'text' : 'password'" autocomplete="new-password" variant="outlined" :rules="rules.confirm_password" :error-messages="fieldErrors.confirm_password">
+        <template #append-inner><PasswordVisibilityToggle :visible="confirmPasswordVisible" label="Confirm password" @toggle="confirmPasswordVisible = !confirmPasswordVisible" /></template>
+      </v-text-field>
       <v-btn type="submit" color="primary" block :loading="mutation.isPending.value" :disabled="mutation.isPending.value">Reset password</v-btn>
     </v-form>
     <p class="text-center mt-6"><NuxtLink to="/login">Back to sign in</NuxtLink></p>
