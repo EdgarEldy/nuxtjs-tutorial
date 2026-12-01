@@ -115,6 +115,6 @@ describe('Nuxt Axios clients', () => {
     const adapter: AxiosAdapter = async request => { throw unauthorized(request) }
     await expect(api.get('/protected', { adapter })).rejects.toMatchObject({ kind: 'UNAUTHENTICATED' })
     expect(store.token).toBeNull()
-    expect(navigate).toHaveBeenCalledWith({ path: '/login', query: { returnUrl: '/orders?page=2' } })
+    expect(navigate).toHaveBeenCalledWith('/login?returnUrl=%2Forders%3Fpage%3D2')
   })
 })
