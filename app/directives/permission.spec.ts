@@ -47,7 +47,10 @@ describe('v-permission', () => {
     const store = useAuthStore()
     expect(host.querySelector('button')).toBeNull()
     store.setToken(tokenFor(['PRODUCT:READ']))
+    expect(host.querySelector('button')).toBeNull()
+    store.verified = true
     const button = host.querySelector('button')
+    expect(button).not.toBeNull()
     expect(button?.previousElementSibling?.textContent).toBe('before')
     expect(button?.nextElementSibling?.textContent).toBe('after')
     store.clearToken()
