@@ -14,6 +14,7 @@ import Forgot from './forgot-password.vue'
 import Reset from './reset-password.vue'
 
 const navigate = vi.fn()
+const verify = vi.fn()
 let query: Record<string, string> = {}
 let handler: AxiosAdapter
 const requests: InternalAxiosRequestConfig[] = []
@@ -32,7 +33,7 @@ function setup(page: typeof Login) {
   }
   const api = axios.create({ adapter })
   const publicApi = axios.create({ adapter })
-  const session = { verify: async () => { useAuthStore().verified = true; return true } }
+  const session = { verify }
   vi.stubGlobal('useNuxtApp', () => ({ $api: api, $publicApi: publicApi, $session: session }))
   const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } })
   return render(page, { global: {
@@ -67,6 +68,8 @@ beforeEach(() => {
   query = {}
   handler = success
   navigate.mockReset()
+  verify.mockReset()
+  verify.mockImplementation(async () => { useAuthStore().verified = true; return true })
   vi.stubGlobal('definePageMeta', () => {})
   vi.stubGlobal('useRoute', () => ({ query }))
   vi.stubGlobal('navigateTo', navigate)
@@ -145,6 +148,24 @@ describe('authentication pages', () => {
     await waitFor(() => expect(view.getByRole('button', { name: 'Sign in' }).hasAttribute('disabled')).toBe(false))
     expect(auth.jti).toBe('replacement')
     expect(navigate).not.toHaveBeenCalled()
+  })
+
+  it('prevents a second login while session verification is pending', async () => {
+    let release: (verified: boolean) => void = () => {}
+    verify.mockImplementation(() => new Promise<boolean>((resolve) => { release = resolve }))
+    const view = setup(Login)
+    await fireEvent.update(view.getByLabelText('Email'), 'alex@example.com')
+    await fireEvent.update(view.getByLabelText('Password'), 'secret')
+    await fireEvent.click(view.getByRole('button', { name: 'Sign in' }))
+    await waitFor(() => expect(verify).toHaveBeenCalledOnce())
+    const button = view.getByRole('button', { name: 'Sign in' })
+    expect(button.hasAttribute('disabled')).toBe(true)
+    const form = button.closest('form')
+    if (!form) throw new Error('Login form not found')
+    await fireEvent.submit(form)
+    expect(requests).toHaveLength(1)
+    release(true)
+    await waitFor(() => expect(navigate).toHaveBeenCalledOnce())
   })
 
   it('validates all registration fields and retains a 422 field error', async () => {
