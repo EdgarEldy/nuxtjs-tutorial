@@ -43,3 +43,27 @@ test('login verifies the session before opening a protected profile', async ({ p
   await expect(page.getByRole('button', { name: 'Edit' })).toBeVisible()
   expect(checks).toBeGreaterThanOrEqual(1)
 })
+
+test('verification failure clears the new session without opening private data', async ({ page }) => {
+  await page.route('**/api/v1/auth/login', route => route.fulfill({
+    status: 200, json: { success: true, data: { access_token: token(), refresh_token: 'unused', token_type: 'Bearer', expires_in: 3600 } },
+  }))
+  await page.route('**/api/v1/auth/me', route => route.fulfill({ status: 401, json: { detail: 'Expired session' } }))
+  await page.goto('/login?returnUrl=%2Fprofile')
+  await page.getByLabel('Email').fill('alex@example.com')
+  await page.getByLabel('Password', { exact: true }).fill('example')
+  await page.getByRole('button', { name: 'Sign in' }).click()
+  await expect(page.getByText('Session verification failed. Please sign in again.')).toBeVisible()
+  await expect(page).toHaveURL(/\/login/)
+  expect(await page.evaluate(() => localStorage.getItem('nuxt-tutorial-token'))).toBeNull()
+  await expect(page.getByText('Alex Lee')).toHaveCount(0)
+})
+
+test('protected profile HTML does not contain browser credentials or profile data', async ({ request }) => {
+  const response = await request.get('/profile')
+  expect(response.ok()).toBe(true)
+  const html = await response.text()
+  expect(html).not.toContain('alex@example.com')
+  expect(html).not.toContain('browser-auth')
+  expect(html).not.toContain('Alex Lee')
+})
