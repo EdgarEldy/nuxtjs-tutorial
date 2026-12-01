@@ -9,5 +9,6 @@ test('shows the access denied state inside the shared shell', async ({ page }) =
 
 test('redirects an anonymous dashboard visit to login', async ({ page }) => {
   await page.goto('/')
-  await expect(page).toHaveURL(/\/login\?returnUrl=%2F$/)
+  await expect(page).toHaveURL(/\/login\?returnUrl=/)
+  expect(new URL(page.url()).searchParams.get('returnUrl')).toBe('/')
 })
