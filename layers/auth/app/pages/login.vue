@@ -19,6 +19,7 @@ const fieldErrors = ref<Record<string, string>>({})
 const errorMessage = ref('')
 const mutation = useLoginMutation()
 const auth = useAuthStore()
+const { $session } = useNuxtApp()
 // Nuxt's route composable reads the current navigation without importing vue-router.
 const route = useRoute()
 const rules = {
@@ -41,6 +42,14 @@ async function submit(): Promise<void> {
     if (revision !== auth.sessionRevision) return
     if (!auth.setToken(response.access_token, rememberMe.value)) {
       errorMessage.value = 'Unable to establish a valid session. Please try again.'
+      return
+    }
+    const newRevision = auth.sessionRevision
+    // Login does not remount Nuxt, so a new session must be verified explicitly.
+    const verified = await $session.verify()
+    if (newRevision !== auth.sessionRevision) return
+    if (!verified) {
+      errorMessage.value = 'Session verification failed. Please sign in again.'
       return
     }
     values.password = ''
