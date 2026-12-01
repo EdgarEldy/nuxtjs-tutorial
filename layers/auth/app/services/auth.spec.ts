@@ -1,10 +1,17 @@
 // @vitest-environment jsdom
 import axios, { type AxiosAdapter, type InternalAxiosRequestConfig } from 'axios'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { http, HttpResponse } from 'msw'
+import { setupServer } from 'msw/node'
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
+import { mapApiError } from '../../../../app/utils/errorMapper'
 import { useAuthService } from './auth'
 
+const server = setupServer()
+
 describe('authentication service', () => {
-  afterEach(() => vi.unstubAllGlobals())
+  beforeAll(() => server.listen({ onUnhandledRequest: 'error' }))
+  afterEach(() => { server.resetHandlers(); vi.unstubAllGlobals() })
+  afterAll(() => server.close())
 
   it('uses the documented clients, paths, bodies and response envelopes', async () => {
     const requests: InternalAxiosRequestConfig[] = []
@@ -49,5 +56,23 @@ describe('authentication service', () => {
     vi.stubGlobal('useNuxtApp', () => ({ $api: api, $publicApi: publicApi }))
     const service = useAuthService()
     await expect(service.register({ first_name: 'Alex', last_name: 'Lee', username: 'alex', email: 'alex@example.com', password: 'secret', confirm_password: 'secret' })).rejects.toBe(failure)
+  })
+
+  it('handles actual HTTP errors from public login, registration, activation and reset', async () => {
+    server.use(
+      http.post('http://localhost/api/v1/auth/login', () => HttpResponse.json({ detail: 'Invalid credentials' }, { status: 401 })),
+      http.post('http://localhost/api/v1/auth/register', () => HttpResponse.json({ detail: 'Already used', fieldErrors: { email: 'Unavailable' } }, { status: 422 })),
+      http.post('http://localhost/api/v1/auth/activate-account', () => HttpResponse.json({ detail: 'Code expired' }, { status: 400 })),
+      http.post('http://localhost/api/v1/auth/reset-password', () => HttpResponse.json({ detail: 'Token expired' }, { status: 400 })),
+    )
+    const api = axios.create({ baseURL: 'http://localhost/api/v1' })
+    const publicApi = axios.create({ baseURL: 'http://localhost/api/v1' })
+    publicApi.interceptors.response.use(undefined, failure => Promise.reject(mapApiError(failure)))
+    vi.stubGlobal('useNuxtApp', () => ({ $api: api, $publicApi: publicApi }))
+    const service = useAuthService()
+    await expect(service.login({ email: 'alex@example.com', password: 'secret' })).rejects.toMatchObject({ kind: 'UNAUTHENTICATED', status: 401 })
+    await expect(service.register({ first_name: 'Alex', last_name: 'Lee', username: 'alex', email: 'alex@example.com', password: 'secret', confirm_password: 'secret' })).rejects.toMatchObject({ kind: 'BUSINESS_RULE', status: 422, fieldErrors: { email: 'Unavailable' } })
+    await expect(service.activateAccount({ email: 'alex@example.com', activation_code: '012345' })).rejects.toMatchObject({ kind: 'VALIDATION', status: 400 })
+    await expect(service.resetPassword('expired', { new_password: 'secret', confirm_password: 'secret' })).rejects.toMatchObject({ kind: 'VALIDATION', status: 400 })
   })
 })
