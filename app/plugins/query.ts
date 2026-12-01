@@ -5,6 +5,8 @@ import {
   VueQueryPlugin,
   type DehydratedState,
 } from '@tanstack/vue-query'
+import { watch } from 'vue'
+import { useAuthStore } from '../stores/auth'
 
 // Nuxt executes this plugin once per application and once per server request.
 export default defineNuxtPlugin((nuxtApp) => {
@@ -15,6 +17,16 @@ export default defineNuxtPlugin((nuxtApp) => {
     },
   })
   nuxtApp.vueApp.use(VueQueryPlugin, { queryClient })
+
+  if (import.meta.client) {
+    const auth = useAuthStore(nuxtApp.$pinia)
+    // Cancel in-flight private queries before a new session can observe stale data.
+    watch(() => auth.token, () => {
+      const privateQueries = { predicate: (query: { meta?: Record<string, unknown> }) => query.meta?.public !== true }
+      void queryClient.cancelQueries(privateQueries)
+      queryClient.removeQueries(privateQueries)
+    }, { flush: 'sync' })
+  }
 
   if (import.meta.server) {
     // Only explicitly public queries may cross the SSR payload boundary.
@@ -30,4 +42,5 @@ export default defineNuxtPlugin((nuxtApp) => {
     const state = nuxtApp.payload.vueQueryState as DehydratedState | undefined
     if (state) hydrate(queryClient, state)
   }
+  return { provide: { queryClient } }
 })
