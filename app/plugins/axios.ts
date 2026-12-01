@@ -64,7 +64,7 @@ export default defineNuxtPlugin((nuxtApp) => {
         try {
           await nuxtApp.runWithContext(() => {
             const route = useRouter().currentRoute.value.fullPath
-            return navigateTo({ path: '/login', query: { returnUrl: safeReturnUrl(route) } })
+            return navigateTo(`/login?returnUrl=${encodeURIComponent(safeReturnUrl(route))}`)
           })
         } catch {
           // A navigation failure must not replace the transport error.
