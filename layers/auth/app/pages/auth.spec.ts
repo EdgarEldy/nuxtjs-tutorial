@@ -75,6 +75,20 @@ beforeEach(() => {
 afterEach(() => { cleanup(); vi.unstubAllGlobals() })
 
 describe('authentication pages', () => {
+  it('reveals only the requested registration password without submitting', async () => {
+    const view = setup(Register)
+    const password = view.getByLabelText('Password', { exact: true })
+    const confirmation = view.getByLabelText('Confirm password')
+    await fireEvent.update(password, 'secret')
+    await fireEvent.click(view.getByRole('button', { name: 'Show password' }))
+    expect(password.getAttribute('type')).toBe('text')
+    expect(confirmation.getAttribute('type')).toBe('password')
+    expect((password as HTMLInputElement).value).toBe('secret')
+    expect(requests).toHaveLength(0)
+    await fireEvent.click(view.getByRole('button', { name: 'Hide password' }))
+    expect(password.getAttribute('type')).toBe('password')
+  })
+
   it('keeps a login 401 inline without clearing an existing session or navigating', async () => {
     query = { returnUrl: '/profile?tab=details' }
     handler = async () => { throw new AppError('UNAUTHENTICATED', 401, 'Invalid credentials') }
