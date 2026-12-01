@@ -6,6 +6,7 @@ import { useAuthStore } from '../stores/auth'
 interface TestApp {
   $pinia: Pinia
   $api: { get: ReturnType<typeof vi.fn>; post: ReturnType<typeof vi.fn> }
+  vueApp: { onUnmount: (callback: () => void) => void }
   hook: ReturnType<typeof vi.fn>
   runWithContext: <T>(callback: () => T) => T
 }
@@ -23,6 +24,7 @@ function tokenFor(jti: string): string {
 describe('session plugin', () => {
   let factory: (app: TestApp) => { provide: { session: { verify: () => Promise<boolean>; logout: () => Promise<boolean> } } }
   const show = vi.fn()
+  let cleanup: Array<() => void> = []
 
   beforeAll(async () => {
     vi.stubGlobal('defineNuxtPlugin', (callback: unknown) => callback)
@@ -36,9 +38,13 @@ describe('session plugin', () => {
     sessionStorage.clear()
     setActivePinia(createPinia())
     show.mockReset()
+    cleanup = []
   })
 
-  afterEach(() => useAuthStore().clearToken())
+  afterEach(() => {
+    cleanup.forEach(callback => callback())
+    useAuthStore().clearToken()
+  })
 
   /**
    * Builds a session plugin using a test-local store and fake API.
@@ -49,7 +55,10 @@ describe('session plugin', () => {
     setActivePinia(pinia)
     const store = useAuthStore(pinia)
     const api = { get: vi.fn(), post: vi.fn() }
-    const app: TestApp = { $pinia: pinia, $api: api, hook: vi.fn(), runWithContext: callback => callback() }
+    const app: TestApp = {
+      $pinia: pinia, $api: api, vueApp: { onUnmount: callback => cleanup.push(callback) },
+      hook: vi.fn(), runWithContext: callback => callback(),
+    }
     return { store, api, ...factory(app).provide.session }
   }
 
@@ -81,6 +90,20 @@ describe('session plugin', () => {
     expect(store.verified).toBe(false)
   })
 
+  it('does not verify an identical token installed again while a request is pending', async () => {
+    const { store, api, verify } = setup()
+    const token = tokenFor('same')
+    store.setToken(token)
+    let resolveRequest: () => void = () => {}
+    api.get.mockImplementation(() => new Promise<void>(resolve => { resolveRequest = resolve }))
+    const pending = verify()
+    store.setToken(token)
+    resolveRequest()
+    expect(await pending).toBe(false)
+    expect(store.token).toBe(token)
+    expect(store.verified).toBe(false)
+  })
+
   it('clears a session when verification is unavailable', async () => {
     const { store, api, verify } = setup()
     store.setToken(tokenFor('one'))
@@ -102,5 +125,39 @@ describe('session plugin', () => {
     resolveRequest()
     expect(await pending).toBe(true)
     expect(store.jti).toBe('replacement')
+  })
+
+  it('invalidates only a matching persistent session on a storage removal', () => {
+    const { store } = setup()
+    const token = tokenFor('persistent')
+    store.setToken(token)
+    store.verified = true
+    window.dispatchEvent(new StorageEvent('storage', {
+      key: 'nuxt-tutorial-token', oldValue: tokenFor('other'), newValue: null, storageArea: localStorage,
+    }))
+    expect(store.token).toBe(token)
+    window.dispatchEvent(new StorageEvent('storage', {
+      key: 'nuxt-tutorial-token', oldValue: token, newValue: null, storageArea: sessionStorage,
+    }))
+    expect(store.token).toBe(token)
+    localStorage.removeItem('nuxt-tutorial-token')
+    window.dispatchEvent(new StorageEvent('storage', {
+      key: 'nuxt-tutorial-token', oldValue: token, newValue: null, storageArea: localStorage,
+    }))
+    expect(store.token).toBeNull()
+    expect(store.verified).toBe(false)
+    expect(store.isAdmin).toBe(false)
+  })
+
+  it('does not affect a temporary session when persistent credentials are removed', () => {
+    const { store } = setup()
+    const token = tokenFor('temporary')
+    store.setToken(token, false)
+    store.verified = true
+    window.dispatchEvent(new StorageEvent('storage', {
+      key: 'nuxt-tutorial-token', oldValue: token, newValue: null, storageArea: localStorage,
+    }))
+    expect(store.token).toBe(token)
+    expect(store.verified).toBe(true)
   })
 })
