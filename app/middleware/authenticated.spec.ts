@@ -26,15 +26,11 @@ describe('authenticated middleware', () => {
 
   it('redirects with a local return URL when verification fails', async () => {
     verify.mockResolvedValue(false)
-    expect(await guard({ fullPath: '/orders?page=2' })).toEqual({
-      path: '/login', query: { returnUrl: '/orders?page=2' },
-    })
+    expect(await guard({ fullPath: '/orders?page=2' })).toBe('/login?returnUrl=%2Forders%3Fpage%3D2')
   })
 
   it('does not forward an unsafe return URL', async () => {
     verify.mockResolvedValue(false)
-    expect(await guard({ fullPath: '//evil.example' })).toEqual({
-      path: '/login', query: { returnUrl: '/' },
-    })
+    expect(await guard({ fullPath: '//evil.example' })).toBe('/login?returnUrl=%2F')
   })
 })
