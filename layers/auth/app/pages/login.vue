@@ -17,6 +17,7 @@ const values = reactive<FormValues>({ email: '', password: '' })
 const form = ref<VForm>()
 const rememberMe = ref(true)
 const passwordVisible = ref(false)
+const submitting = ref(false)
 const fieldErrors = ref<Record<string, string>>({})
 const errorMessage = ref('')
 const mutation = useLoginMutation()
@@ -34,12 +35,15 @@ const rules = {
  * @returns A promise that settles after validation and navigation.
  */
 async function submit(): Promise<void> {
-  fieldErrors.value = {}
-  errorMessage.value = ''
-  await nextTick()
-  if (!(await form.value?.validate())?.valid || mutation.isPending.value) return
+  if (submitting.value) return
+  // Keep the entire login and verification sequence exclusive, not just the mutation.
+  submitting.value = true
   const revision = auth.sessionRevision
   try {
+    fieldErrors.value = {}
+    errorMessage.value = ''
+    await nextTick()
+    if (!(await form.value?.validate())?.valid) return
     const response = await mutation.mutateAsync({ ...values })
     if (revision !== auth.sessionRevision) return
     if (!auth.setToken(response.access_token, rememberMe.value)) {
@@ -67,6 +71,7 @@ async function submit(): Promise<void> {
   } finally {
     // Reset releases mutation variables that contain the submitted password.
     mutation.reset()
+    submitting.value = false
   }
 }
 </script>
@@ -85,7 +90,7 @@ async function submit(): Promise<void> {
       </v-text-field>
       <v-checkbox v-model="rememberMe" label="Remember me" density="compact" hide-details />
       <div class="text-right mb-5"><NuxtLink to="/forgot-password">Forgot password?</NuxtLink></div>
-      <v-btn type="submit" color="primary" block :loading="mutation.isPending.value" :disabled="mutation.isPending.value">Sign in</v-btn>
+      <v-btn type="submit" color="primary" block :loading="submitting" :disabled="submitting">Sign in</v-btn>
     </v-form>
     <p class="text-center mt-6">Don't have an account? <NuxtLink to="/register">Create one</NuxtLink></p>
   </div>
