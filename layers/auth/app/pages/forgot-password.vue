@@ -6,7 +6,7 @@ import { AppError } from '../../../../app/types/api'
 import { useForgotPasswordMutation } from '../composables/useAuthMutations'
 
 // Nuxt resolves the auth layout from this static page metadata.
-definePageMeta({ layout: 'auth' })
+definePageMeta({ layout: 'auth', middleware: [] })
 const schema = z.object({ email: z.string().email() })
 type FormValues = z.infer<typeof schema>
 const values = reactive<FormValues>({ email: '' })
