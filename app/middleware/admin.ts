@@ -8,7 +8,7 @@ import { safeReturnUrl } from '../utils/returnUrl'
  */
 export default defineNuxtRouteMiddleware(async (to) => {
   if (!import.meta.client || !await useNuxtApp().$session.verify()) {
-    return navigateTo({ path: '/login', query: { returnUrl: safeReturnUrl(to.fullPath) } })
+    return navigateTo(`/login?returnUrl=${encodeURIComponent(safeReturnUrl(to.fullPath))}`)
   }
   const auth = useAuthStore()
   if (!auth.hasRole('ADMIN')) return navigateTo('/forbidden')
