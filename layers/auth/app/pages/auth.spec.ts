@@ -32,7 +32,8 @@ function setup(page: typeof Login) {
   }
   const api = axios.create({ adapter })
   const publicApi = axios.create({ adapter })
-  vi.stubGlobal('useNuxtApp', () => ({ $api: api, $publicApi: publicApi }))
+  const session = { verify: async () => { useAuthStore().verified = true; return true } }
+  vi.stubGlobal('useNuxtApp', () => ({ $api: api, $publicApi: publicApi, $session: session }))
   const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } })
   return render(page, { global: {
     plugins: [pinia, [VueQueryPlugin, { queryClient: client }], createVuetify({ components })],
@@ -100,6 +101,7 @@ describe('authentication pages', () => {
     await fireEvent.click(view.getByRole('button', { name: 'Sign in' }))
     await waitFor(() => expect(navigate).toHaveBeenCalledWith(destination))
     expect(useAuthStore().jti).toBe('new')
+    expect(useAuthStore().verified).toBe(true)
     expect(localStorage.getItem('nuxt-tutorial-token')).toBe(useAuthStore().token)
   })
 
