@@ -9,7 +9,7 @@ import { useAuthService } from './auth'
 const server = setupServer()
 
 describe('authentication service', () => {
-  beforeAll(() => server.listen({ onUnhandledRequest: 'error' }))
+  beforeAll(() => server.listen({ onUnhandledFrame: 'error' }))
   afterEach(() => { server.resetHandlers(); vi.unstubAllGlobals() })
   afterAll(() => server.close())
 
