@@ -9,7 +9,7 @@ export default defineNuxtPlugin((nuxtApp) => {
   const baseURL = import.meta.server ? config.apiBaseUrl : config.public.apiBaseUrl
   const api = axios.create({ baseURL, allowAbsoluteUrls: false })
   const publicApi = axios.create({ baseURL, allowAbsoluteUrls: false })
-  const sessions = new WeakMap<InternalAxiosRequestConfig, string | null>()
+  const sessions = new WeakMap<InternalAxiosRequestConfig, { token: string | null; revision: number }>()
   const auth = useAuthStore(nuxtApp.$pinia)
 
   /**
@@ -32,7 +32,7 @@ export default defineNuxtPlugin((nuxtApp) => {
     if (import.meta.client) auth.restoreSession()
     // Browser credentials never enter a server-rendered request or payload.
     const token = import.meta.client && auth.isAuthenticated ? auth.token : null
-    sessions.set(request, token)
+    sessions.set(request, { token, revision: auth.sessionRevision })
     if (token) request.headers.set('Authorization', `Bearer ${token}`)
     else request.headers.delete('Authorization')
     return request
@@ -58,11 +58,14 @@ export default defineNuxtPlugin((nuxtApp) => {
     }
     if (import.meta.client && error.kind === 'UNAUTHENTICATED' && axios.isAxiosError(failure)) {
       const request = failure.config
-      const requestToken = request ? sessions.get(request) : null
-      if (requestToken && requestToken === auth.token) {
+      const session = request ? sessions.get(request) : undefined
+      if (session?.token && session.token === auth.token && session.revision === auth.sessionRevision) {
         auth.clearToken()
         try {
           await nuxtApp.runWithContext(() => {
+            if (request?.method?.toLowerCase() === 'get' && request.url?.split('?')[0] === '/auth/me') {
+              useSnackbar().show('Session verification failed. Please sign in again.', 'error')
+            }
             const route = useRouter().currentRoute.value.fullPath
             return navigateTo(`/login?returnUrl=${encodeURIComponent(safeReturnUrl(route))}`)
           })
