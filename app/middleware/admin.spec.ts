@@ -36,9 +36,7 @@ describe('admin middleware', () => {
 
   it('redirects an unverified visitor to login', async () => {
     verify.mockResolvedValue(false)
-    expect(await guard({ fullPath: '/admin/users' })).toEqual({
-      path: '/login', query: { returnUrl: '/admin/users' },
-    })
+    expect(await guard({ fullPath: '/admin/users' })).toBe('/login?returnUrl=%2Fadmin%2Fusers')
   })
 
   it('denies a verified user without ADMIN', async () => {
