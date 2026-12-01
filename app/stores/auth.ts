@@ -14,6 +14,7 @@ export const useAuthStore = defineStore('auth', () => {
   const claims = ref<JwtClaims | null>(null)
   const storageError = ref(false)
   const verified = ref(false)
+  const sessionRevision = ref(0)
   let initialized = false
   let mode: StorageMode | null = null
   let expiryTimer: ReturnType<typeof setTimeout> | undefined
@@ -24,7 +25,7 @@ export const useAuthStore = defineStore('auth', () => {
   const isAuthenticated = computed(() =>
     token.value !== null && claims.value !== null && claims.value.exp * 1000 > Date.now(),
   )
-  const isAdmin = computed(() => isAuthenticated.value && roles.value.includes('ADMIN'))
+  const isAdmin = computed(() => verified.value && isAuthenticated.value && roles.value.includes('ADMIN'))
 
   /**
    * Invalidates a session at expiry, including tokens exceeding the timer limit.
@@ -66,9 +67,10 @@ export const useAuthStore = defineStore('auth', () => {
       }
     } catch {
       initialized = true
+      sessionRevision.value += 1
+      verified.value = false
       token.value = null
       claims.value = null
-      verified.value = false
       mode = null
       if (expiryTimer !== undefined) clearTimeout(expiryTimer)
       expiryTimer = undefined
@@ -84,12 +86,43 @@ export const useAuthStore = defineStore('auth', () => {
     }
     initialized = true
     storageError.value = false
+    sessionRevision.value += 1
+    verified.value = false
     token.value = accessToken
     claims.value = decoded
     mode = nextMode
-    verified.value = false
     scheduleExpiry(decoded.exp)
     return true
+  }
+
+  /**
+   * Resets the current session without deleting a different tab's credentials.
+   * @param removePersistent - Whether to remove the matching persistent token.
+   * @returns Nothing; storage failures remain visible to the caller.
+   */
+  function resetSession(removePersistent: boolean): void {
+    initialized = true
+    if (expiryTimer !== undefined) clearTimeout(expiryTimer)
+    expiryTimer = undefined
+    const previousToken = token.value
+    const previousMode = mode
+    sessionRevision.value += 1
+    verified.value = false
+    token.value = null
+    claims.value = null
+    mode = null
+    if (import.meta.client) {
+      let failed = false
+      try {
+        sessionStorage.setItem(TAB_MODE_KEY, 'signed-out')
+        // A different token may belong to another tab and must not be deleted.
+        if (removePersistent && previousToken && previousMode === 'persistent' && localStorage.getItem(TOKEN_KEY) === previousToken) localStorage.removeItem(TOKEN_KEY)
+        if (previousToken && sessionStorage.getItem(TOKEN_KEY) === previousToken) sessionStorage.removeItem(TOKEN_KEY)
+      } catch {
+        failed = true
+      }
+      storageError.value = failed
+    }
   }
 
   /**
@@ -97,27 +130,19 @@ export const useAuthStore = defineStore('auth', () => {
    * @returns Nothing; storage failures remain visible to the caller.
    */
   function clearToken(): void {
-    initialized = true
-    if (expiryTimer !== undefined) clearTimeout(expiryTimer)
-    expiryTimer = undefined
-    const previousToken = token.value
-    const previousMode = mode
-    token.value = null
-    claims.value = null
-    verified.value = false
-    mode = null
-    if (import.meta.client) {
-      let failed = false
-      try {
-        sessionStorage.setItem(TAB_MODE_KEY, 'signed-out')
-        // A different token may belong to another tab and must not be deleted.
-        if (previousToken && previousMode === 'persistent' && localStorage.getItem(TOKEN_KEY) === previousToken) localStorage.removeItem(TOKEN_KEY)
-        if (previousToken && sessionStorage.getItem(TOKEN_KEY) === previousToken) sessionStorage.removeItem(TOKEN_KEY)
-      } catch {
-        failed = true
-      }
-      storageError.value = failed
-    }
+    resetSession(true)
+  }
+
+  /**
+   * Handles another tab removing the persistent credential without deleting replacements.
+   * @param removedToken - The credential removed by the other tab.
+   * @returns Whether this tab was using that persistent credential.
+   */
+  function invalidatePersistentSession(removedToken: string): boolean {
+    if (!import.meta.client || mode !== 'persistent' || token.value !== removedToken) return false
+    // The other tab already removed storage; do not delete a newer credential.
+    resetSession(false)
+    return true
   }
 
   /**
@@ -139,9 +164,10 @@ export const useAuthStore = defineStore('auth', () => {
         return
       }
       mode = temporary ? 'temporary' : 'persistent'
+      sessionRevision.value += 1
+      verified.value = false
       token.value = stored
       claims.value = decoded
-      verified.value = false
       scheduleExpiry(decoded.exp)
     } catch {
       storageError.value = true
@@ -154,7 +180,7 @@ export const useAuthStore = defineStore('auth', () => {
    * @returns Whether the current token grants the role.
    */
   function hasRole(role: string): boolean {
-    return isAuthenticated.value && roles.value.includes(role)
+    return verified.value && isAuthenticated.value && roles.value.includes(role)
   }
 
   /**
@@ -163,11 +189,11 @@ export const useAuthStore = defineStore('auth', () => {
    * @returns Whether the current token grants the permission.
    */
   function hasPermission(permission: string): boolean {
-    return isAuthenticated.value && permissions.value.includes(permission)
+    return verified.value && isAuthenticated.value && permissions.value.includes(permission)
   }
 
   return {
-    token, claims, roles, permissions, jti, storageError, verified,
-    isAuthenticated, isAdmin, setToken, clearToken, restoreSession, hasRole, hasPermission,
+    token, claims, roles, permissions, jti, storageError, verified, sessionRevision,
+    isAuthenticated, isAdmin, setToken, clearToken, invalidatePersistentSession, restoreSession, hasRole, hasPermission,
   }
 })
