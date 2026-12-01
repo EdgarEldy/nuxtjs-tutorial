@@ -1,0 +1,164 @@
+// @vitest-environment jsdom
+import axios, { type AxiosAdapter, type InternalAxiosRequestConfig } from 'axios'
+import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query'
+import { cleanup, fireEvent, render, waitFor } from '@testing-library/vue'
+import { createPinia, setActivePinia } from 'pinia'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { components, createVuetify } from 'vuetify'
+import { useAuthStore } from '../../../../app/stores/auth'
+import { AppError } from '../../../../app/types/api'
+import Login from './login.vue'
+import Register from './register.vue'
+import Activate from './activate-account.vue'
+import Forgot from './forgot-password.vue'
+import Reset from './reset-password.vue'
+
+const navigate = vi.fn()
+let query: Record<string, string> = {}
+let handler: AxiosAdapter
+const requests: InternalAxiosRequestConfig[] = []
+
+/**
+ * Renders one auth page with request-local test clients and query state.
+ * @param page - The page component under test.
+ * @returns The rendered view.
+ */
+function setup(page: typeof Login) {
+  const pinia = createPinia()
+  setActivePinia(pinia)
+  const adapter: AxiosAdapter = (request) => {
+    requests.push(request)
+    return handler(request)
+  }
+  const api = axios.create({ adapter })
+  const publicApi = axios.create({ adapter })
+  vi.stubGlobal('useNuxtApp', () => ({ $api: api, $publicApi: publicApi }))
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } })
+  return render(page, { global: {
+    plugins: [pinia, [VueQueryPlugin, { queryClient: client }], createVuetify({ components })],
+    stubs: { NuxtLink: { template: '<a><slot /></a>' } },
+  } })
+}
+
+/**
+ * Creates a valid token with a stable session identifier.
+ * @param jti - Identifier distinguishing the current session.
+ * @returns An unsigned JWT fixture.
+ */
+function token(jti: string): string {
+  return `h.${btoa(JSON.stringify({ sub: 'alex', jti, roles: [], permissions: [], exp: Math.floor(Date.now() / 1000) + 3600 }))}.s`
+}
+
+/**
+ * Returns a successful response through the test adapter.
+ * @param request - The dispatched request.
+ * @returns An Axios response with the API envelope.
+ */
+const success: AxiosAdapter = async request => ({
+  data: { success: true, data: { access_token: token('new'), id: 1 } }, status: 200, statusText: 'OK', headers: {}, config: request,
+})
+
+beforeEach(() => {
+  localStorage.clear()
+  sessionStorage.clear()
+  requests.length = 0
+  query = {}
+  handler = success
+  navigate.mockReset()
+  vi.stubGlobal('definePageMeta', () => {})
+  vi.stubGlobal('useRoute', () => ({ query }))
+  vi.stubGlobal('navigateTo', navigate)
+  vi.stubGlobal('ResizeObserver', class { observe() {} unobserve() {} disconnect() {} })
+})
+afterEach(() => { cleanup(); vi.unstubAllGlobals() })
+
+describe('authentication pages', () => {
+  it('keeps a login 401 inline without clearing an existing session or navigating', async () => {
+    query = { returnUrl: '/profile?tab=details' }
+    handler = async () => { throw new AppError('UNAUTHENTICATED', 401, 'Invalid credentials') }
+    const view = setup(Login)
+    const auth = useAuthStore()
+    auth.setToken(token('previous'))
+    await fireEvent.update(view.getByLabelText('Email'), 'alex@example.com')
+    await fireEvent.update(view.getByLabelText('Password'), 'secret')
+    await fireEvent.click(view.getByRole('button', { name: 'Sign in' }))
+    await view.findByText('Invalid credentials')
+    expect(auth.jti).toBe('previous')
+    expect(navigate).not.toHaveBeenCalled()
+  })
+
+  it.each([
+    ['/profile?tab=details', '/profile?tab=details'],
+    ['//evil.example', '/categories'],
+    ['/%2f%2fevil.example', '/categories'],
+  ])('redirects safely from %s', async (returnUrl, destination) => {
+    query = { returnUrl }
+    const view = setup(Login)
+    await fireEvent.update(view.getByLabelText('Email'), 'alex@example.com')
+    await fireEvent.update(view.getByLabelText('Password'), 'secret')
+    await fireEvent.click(view.getByRole('button', { name: 'Sign in' }))
+    await waitFor(() => expect(navigate).toHaveBeenCalledWith(destination))
+    expect(useAuthStore().jti).toBe('new')
+    expect(localStorage.getItem('nuxt-tutorial-token')).toBe(token('new'))
+  })
+
+  it('uses tab storage when remember me is unchecked', async () => {
+    const view = setup(Login)
+    await fireEvent.update(view.getByLabelText('Email'), 'alex@example.com')
+    await fireEvent.update(view.getByLabelText('Password'), 'secret')
+    await fireEvent.click(view.getByLabelText('Remember me'))
+    await fireEvent.click(view.getByRole('button', { name: 'Sign in' }))
+    await waitFor(() => expect(navigate).toHaveBeenCalledWith('/categories'))
+    expect(sessionStorage.getItem('nuxt-tutorial-token')).toBe(token('new'))
+    expect(localStorage.getItem('nuxt-tutorial-token')).toBeNull()
+  })
+
+  it('validates all registration fields and retains a 422 field error', async () => {
+    handler = async () => { throw new AppError('BUSINESS_RULE', 422, 'Registration rejected', { email: 'Email unavailable' }) }
+    const view = setup(Register)
+    await fireEvent.click(view.getByRole('button', { name: 'Create account' }))
+    for (const message of ['First name is required', 'Last name is required', 'Username must be 3 to 50 characters', 'Enter a valid email address', 'Password is required', 'Passwords must match']) await view.findByText(message)
+    await fireEvent.update(view.getByLabelText('First name'), 'Alex')
+    await fireEvent.update(view.getByLabelText('Last name'), 'Lee')
+    await fireEvent.update(view.getByLabelText('Username'), 'alex')
+    await fireEvent.update(view.getByLabelText('Email'), 'alex@example.com')
+    await fireEvent.update(view.getByLabelText('Password', { exact: true }), 'secret')
+    await fireEvent.update(view.getByLabelText('Confirm password'), 'secret')
+    await fireEvent.click(view.getByRole('button', { name: 'Create account' }))
+    await view.findByText('Registration rejected')
+    await view.findByText('Email unavailable')
+    expect(navigate).not.toHaveBeenCalled()
+  })
+
+  it('validates OTPs and reports invalid codes', async () => {
+    query = { email: 'alex@example.com' }
+    handler = async () => { throw new AppError('VALIDATION', 400, 'Code expired') }
+    const view = setup(Activate)
+    await fireEvent.update(view.getByLabelText('Activation code'), '12345')
+    await fireEvent.click(view.getByRole('button', { name: 'Activate account' }))
+    await view.findByText('Enter the 6-digit code')
+    expect(requests).toHaveLength(0)
+    await fireEvent.update(view.getByLabelText('Activation code'), '012345')
+    await fireEvent.click(view.getByRole('button', { name: 'Activate account' }))
+    await view.findByText('Code expired')
+    expect(JSON.parse(String(requests[0]?.data))).toEqual({ email: 'alex@example.com', activation_code: '012345' })
+  })
+
+  it('shows a neutral recovery confirmation', async () => {
+    const view = setup(Forgot)
+    await fireEvent.update(view.getByLabelText('Email'), 'unknown@example.com')
+    await fireEvent.click(view.getByRole('button', { name: 'Send reset link' }))
+    await view.findByText('If an account exists for this email, a reset link has been sent.')
+  })
+
+  it('places the reset token in the query and replaces history on success', async () => {
+    query = { token: 'reset+token' }
+    const view = setup(Reset)
+    await fireEvent.update(view.getByLabelText('New password'), 'secret')
+    await fireEvent.update(view.getByLabelText('Confirm password'), 'secret')
+    await fireEvent.click(view.getByRole('button', { name: 'Reset password' }))
+    await waitFor(() => expect(navigate).toHaveBeenCalledWith('/login', { replace: true }))
+    expect(requests[0]?.params).toEqual({ token: 'reset+token' })
+    expect(JSON.parse(String(requests[0]?.data))).toEqual({ new_password: 'secret', confirm_password: 'secret' })
+  })
+})
