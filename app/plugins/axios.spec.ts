@@ -9,6 +9,12 @@ interface TestApp {
   runWithContext: <T>(callback: () => T) => T
 }
 
+interface SessionTestApp extends TestApp {
+  $api: AxiosInstance
+  hook: ReturnType<typeof vi.fn>
+  vueApp: { onUnmount: (callback: () => void) => void }
+}
+
 /**
  * Produces a valid token fixture for session-race tests.
  * @param jti - Session identifier.
@@ -32,15 +38,21 @@ function unauthorized(request: InternalAxiosRequestConfig): AxiosError {
 
 describe('Nuxt Axios clients', () => {
   let factory: (app: TestApp) => { provide: { api: AxiosInstance; publicApi: AxiosInstance } }
+  let sessionFactory: (app: SessionTestApp) => { provide: { session: { verify: () => Promise<boolean>; logout: () => Promise<boolean> } } }
   const navigate = vi.fn()
+  const show = vi.fn()
+  let cleanups: Array<() => void> = []
 
   beforeAll(async () => {
     vi.stubGlobal('defineNuxtPlugin', (callback: unknown) => callback)
     vi.stubGlobal('useRuntimeConfig', () => ({ public: { apiBaseUrl: '/api/v1' }, apiBaseUrl: 'http://localhost:8080/api/v1' }))
     vi.stubGlobal('useRouter', () => ({ currentRoute: { value: { fullPath: '/orders?page=2' } } }))
     vi.stubGlobal('navigateTo', navigate)
+    vi.stubGlobal('useSnackbar', () => ({ show }))
     const plugin = await import('./axios')
     factory = plugin.default as unknown as typeof factory
+    const sessionPlugin = await import('./session.client')
+    sessionFactory = sessionPlugin.default as unknown as typeof sessionFactory
   })
 
   beforeEach(() => {
@@ -48,9 +60,14 @@ describe('Nuxt Axios clients', () => {
     sessionStorage.clear()
     setActivePinia(createPinia())
     navigate.mockReset()
+    show.mockReset()
+    cleanups = []
   })
 
-  afterEach(() => useAuthStore().clearToken())
+  afterEach(() => {
+    cleanups.forEach(cleanup => cleanup())
+    useAuthStore().clearToken()
+  })
 
   /**
    * Builds request-local clients with a test Pinia instance.
@@ -61,7 +78,7 @@ describe('Nuxt Axios clients', () => {
     setActivePinia(pinia)
     const store = useAuthStore(pinia)
     const app: TestApp = { $pinia: pinia, runWithContext: callback => callback() }
-    return { store, ...factory(app).provide }
+    return { pinia, store, ...factory(app).provide }
   }
 
   it('sends Bearer only on the authenticated client and removes empty filters', async () => {
@@ -117,4 +134,53 @@ describe('Nuxt Axios clients', () => {
     expect(store.token).toBeNull()
     expect(navigate).toHaveBeenCalledWith('/login?returnUrl=%2Forders%3Fpage%3D2')
   })
+
+  it('notifies once when the verification 401 clears the current session', async () => {
+    const { pinia, store, api } = clients()
+    store.setToken(tokenFor('current'))
+    api.defaults.adapter = async request => { throw unauthorized(request) }
+    const app: SessionTestApp = {
+      $pinia: pinia, $api: api, hook: vi.fn(), runWithContext: callback => callback(),
+      vueApp: { onUnmount: callback => cleanups.push(callback) },
+    }
+    const { verify } = sessionFactory(app).provide.session
+    expect(await verify()).toBe(false)
+    expect(store.token).toBeNull()
+    expect(show).toHaveBeenCalledOnce()
+    expect(show).toHaveBeenCalledWith('Session verification failed. Please sign in again.', 'error')
+    expect(navigate).toHaveBeenCalledOnce()
+  })
+
+  it.each(['replacement', 'same-token', 'logout'] as const)(
+    'does not notify or clear a session after %s while verification is pending',
+    async (change) => {
+      const { pinia, store, api } = clients()
+      const initial = tokenFor('current')
+      store.setToken(initial)
+      let rejectResponse: (reason: unknown) => void = () => {}
+      let dispatched: InternalAxiosRequestConfig | undefined
+      api.defaults.adapter = request => {
+        if (request.url === '/auth/logout') {
+          return Promise.resolve({ data: {}, status: 200, statusText: 'OK', headers: {}, config: request })
+        }
+        dispatched = request
+        return new Promise((_, reject) => { rejectResponse = reject })
+      }
+      const app: SessionTestApp = {
+        $pinia: pinia, $api: api, hook: vi.fn(), runWithContext: callback => callback(),
+        vueApp: { onUnmount: callback => cleanups.push(callback) },
+      }
+      const { verify, logout } = sessionFactory(app).provide.session
+      const pending = verify()
+      if (!dispatched) throw new Error('Verification request was not dispatched')
+      const replacement = change === 'same-token' ? initial : tokenFor('replacement')
+      if (change === 'logout') await logout()
+      else store.setToken(replacement)
+      rejectResponse(unauthorized(dispatched))
+      expect(await pending).toBe(false)
+      expect(store.token).toBe(change === 'logout' ? null : replacement)
+      expect(show).not.toHaveBeenCalled()
+      expect(navigate).not.toHaveBeenCalled()
+    },
+  )
 })
