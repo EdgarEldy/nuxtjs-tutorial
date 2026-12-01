@@ -65,8 +65,8 @@ describe('authentication service', () => {
       http.post('http://localhost/api/v1/auth/activate-account', () => HttpResponse.json({ detail: 'Code expired' }, { status: 400 })),
       http.post('http://localhost/api/v1/auth/reset-password', () => HttpResponse.json({ detail: 'Token expired' }, { status: 400 })),
     )
-    const api = axios.create({ baseURL: 'http://localhost/api/v1' })
-    const publicApi = axios.create({ baseURL: 'http://localhost/api/v1' })
+    const api = axios.create({ baseURL: 'http://localhost/api/v1', adapter: 'http' })
+    const publicApi = axios.create({ baseURL: 'http://localhost/api/v1', adapter: 'http' })
     publicApi.interceptors.response.use(undefined, failure => Promise.reject(mapApiError(failure)))
     vi.stubGlobal('useNuxtApp', () => ({ $api: api, $publicApi: publicApi }))
     const service = useAuthService()
