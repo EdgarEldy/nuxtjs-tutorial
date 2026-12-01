@@ -53,6 +53,8 @@ describe('default layout', () => {
     expect(screen.getByText('Categories')).toBeTruthy()
     expect(screen.queryByText('Administration')).toBeNull()
     useAuthStore().setToken(adminToken())
+    expect(screen.queryByText('Administration')).toBeNull()
+    useAuthStore().verified = true
     expect(screen.getByText('Administration')).toBeTruthy()
     useAuthStore().clearToken()
   })
