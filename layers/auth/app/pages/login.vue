@@ -9,7 +9,7 @@ import { useLoginMutation } from '../composables/useAuthMutations'
 import PasswordVisibilityToggle from '../components/PasswordVisibilityToggle.vue'
 
 // Nuxt reads page metadata at build time to select the auth layout.
-definePageMeta({ layout: 'auth' })
+definePageMeta({ layout: 'auth', middleware: [] })
 
 const schema = z.object({ email: z.string().email(), password: z.string().min(1) })
 type FormValues = z.infer<typeof schema>
