@@ -1,21 +1,15 @@
 import {
-  dehydrate,
   hydrate,
-  QueryClient,
   VueQueryPlugin,
   type DehydratedState,
 } from '@tanstack/vue-query'
 import { watch } from 'vue'
 import { useAuthStore } from '../stores/auth'
+import { createQueryClient, dehydratePublic } from '../utils/queryCache'
 
 // Nuxt executes this plugin once per application and once per server request.
 export default defineNuxtPlugin((nuxtApp) => {
-  const queryClient = new QueryClient({
-    defaultOptions: {
-      queries: { staleTime: 30_000, retry: 1, refetchOnWindowFocus: false },
-      mutations: { retry: false },
-    },
-  })
+  const queryClient = createQueryClient()
   nuxtApp.vueApp.use(VueQueryPlugin, { queryClient })
 
   if (import.meta.client) {
@@ -25,16 +19,14 @@ export default defineNuxtPlugin((nuxtApp) => {
       const privateQueries = { predicate: (query: { meta?: Record<string, unknown> }) => query.meta?.public !== true }
       void queryClient.cancelQueries(privateQueries)
       queryClient.removeQueries(privateQueries)
+      queryClient.getMutationCache().clear()
     }, { flush: 'sync' })
   }
 
   if (import.meta.server) {
     // Only explicitly public queries may cross the SSR payload boundary.
     nuxtApp.hooks.hook('app:rendered', () => {
-      nuxtApp.payload.vueQueryState = dehydrate(queryClient, {
-        shouldDehydrateQuery: query => query.state.status === 'success' && query.meta?.public === true,
-        shouldDehydrateMutation: () => false,
-      })
+      nuxtApp.payload.vueQueryState = dehydratePublic(queryClient)
     })
   }
   if (import.meta.client) {
