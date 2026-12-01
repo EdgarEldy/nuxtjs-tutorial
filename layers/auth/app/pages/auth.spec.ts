@@ -114,6 +114,23 @@ describe('authentication pages', () => {
     expect(localStorage.getItem('nuxt-tutorial-token')).toBeNull()
   })
 
+  it('does not replace a session created while login is in flight', async () => {
+    let release: (() => void) | undefined
+    const pending = new Promise<void>((resolve) => { release = resolve })
+    handler = async (request) => { await pending; return success(request) }
+    const view = setup(Login)
+    await fireEvent.update(view.getByLabelText('Email'), 'alex@example.com')
+    await fireEvent.update(view.getByLabelText('Password'), 'secret')
+    await fireEvent.click(view.getByRole('button', { name: 'Sign in' }))
+    await waitFor(() => expect(requests).toHaveLength(1))
+    const auth = useAuthStore()
+    auth.setToken(token('replacement'))
+    release?.()
+    await waitFor(() => expect(view.getByRole('button', { name: 'Sign in' }).hasAttribute('disabled')).toBe(false))
+    expect(auth.jti).toBe('replacement')
+    expect(navigate).not.toHaveBeenCalled()
+  })
+
   it('validates all registration fields and retains a 422 field error', async () => {
     handler = async () => { throw new AppError('BUSINESS_RULE', 422, 'Registration rejected', { email: 'Email unavailable' }) }
     const view = setup(Register)
@@ -145,6 +162,25 @@ describe('authentication pages', () => {
     expect(JSON.parse(String(requests[0]?.data))).toEqual({ email: 'alex@example.com', activation_code: '012345' })
   })
 
+  it('passes registration email to activation and returns to login after activation', async () => {
+    const view = setup(Register)
+    await fireEvent.update(view.getByLabelText('First name'), 'Alex')
+    await fireEvent.update(view.getByLabelText('Last name'), 'Lee')
+    await fireEvent.update(view.getByLabelText('Username'), 'alex')
+    await fireEvent.update(view.getByLabelText('Email'), 'alex@example.com')
+    await fireEvent.update(view.getByLabelText('Password', { exact: true }), 'secret')
+    await fireEvent.update(view.getByLabelText('Confirm password'), 'secret')
+    await fireEvent.click(view.getByRole('button', { name: 'Create account' }))
+    await waitFor(() => expect(navigate).toHaveBeenCalledWith({ path: '/activate-account', query: { email: 'alex@example.com' } }))
+    cleanup()
+    navigate.mockClear()
+    query = { email: 'alex@example.com' }
+    const activation = setup(Activate)
+    await fireEvent.update(activation.getByLabelText('Activation code'), '012345')
+    await fireEvent.click(activation.getByRole('button', { name: 'Activate account' }))
+    await waitFor(() => expect(navigate).toHaveBeenCalledWith('/login'))
+  })
+
   it('shows a neutral recovery confirmation', async () => {
     const view = setup(Forgot)
     await fireEvent.update(view.getByLabelText('Email'), 'unknown@example.com')
@@ -161,5 +197,22 @@ describe('authentication pages', () => {
     await waitFor(() => expect(navigate).toHaveBeenCalledWith('/login', { replace: true }))
     expect(requests[0]?.params).toEqual({ token: 'reset+token' })
     expect(JSON.parse(String(requests[0]?.data))).toEqual({ new_password: 'secret', confirm_password: 'secret' })
+  })
+
+  it('rejects mismatched passwords, missing tokens and expired tokens', async () => {
+    const view = setup(Reset)
+    await fireEvent.update(view.getByLabelText('New password'), 'secret')
+    await fireEvent.update(view.getByLabelText('Confirm password'), 'different')
+    await fireEvent.click(view.getByRole('button', { name: 'Reset password' }))
+    await view.findByText('Passwords must match')
+    expect(requests).toHaveLength(0)
+    await fireEvent.update(view.getByLabelText('Confirm password'), 'secret')
+    await fireEvent.click(view.getByRole('button', { name: 'Reset password' }))
+    await view.findByText('This reset link is invalid. Please request a new one.')
+    query.token = 'expired'
+    handler = async () => { throw new AppError('VALIDATION', 400, 'Token expired') }
+    await fireEvent.click(view.getByRole('button', { name: 'Reset password' }))
+    await view.findByText('Token expired')
+    expect(navigate).not.toHaveBeenCalled()
   })
 })
