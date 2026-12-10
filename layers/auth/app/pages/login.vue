@@ -60,7 +60,7 @@ async function submit(): Promise<void> {
     }
     values.password = ''
     // navigateTo uses Nuxt's router; the destination must remain a local path.
-    await navigateTo(safeReturnUrl(route.query.returnUrl, '/categories'))
+    await navigateTo(safeReturnUrl(route.query.returnUrl))
   } catch (error) {
     if (revision !== auth.sessionRevision) return
     if (error instanceof AppError) {
