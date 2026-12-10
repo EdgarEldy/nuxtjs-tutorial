@@ -851,7 +851,7 @@ Depends on `feature/core-architecture`.
 
 | Route | Operation | Behavior |
 |---|---|---|
-| `/login` | `POST /auth/login` | Email and password; inline 401; redirect to safe return URL or `/categories`. |
+| `/login` | `POST /auth/login` | Email and password; inline 401; redirect to safe return URL or `/`. |
 | `/register` | `POST /auth/register` | Six fields; continue to account activation. |
 | `/activate-account` | `POST /auth/activate-account` | Email and six-digit OTP; show 400 errors; success returns to login. |
 | `/forgot-password` | `POST /auth/forgot-password` | Email; neutral confirmation. |
