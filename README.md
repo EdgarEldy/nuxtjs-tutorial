@@ -851,7 +851,7 @@ Depends on `feature/core-architecture`.
 
 | Route | Operation | Behavior |
 |---|---|---|
-| `/login` | `POST /auth/login` | Email and password; inline 401; redirect to safe return URL or `/categories`. |
+| `/login` | `POST /auth/login` | Email and password; inline 401; redirect to safe return URL or `/`. |
 | `/register` | `POST /auth/register` | Six fields; continue to account activation. |
 | `/activate-account` | `POST /auth/activate-account` | Email and six-digit OTP; show 400 errors; success returns to login. |
 | `/forgot-password` | `POST /auth/forgot-password` | Email; neutral confirmation. |
@@ -860,20 +860,20 @@ Depends on `feature/core-architecture`.
 
 ### Tasks
 
-- [ ] `layers/auth/nuxt.config.ts` -- register the local auth layer.
-- [ ] `layers/auth/app/types/auth.ts` -- authentication request, response and claim types.
-- [ ] `layers/auth/app/services/auth.ts` -- login, registration, activation, logout, recovery, reset and current user.
-- [ ] `layers/auth/app/composables/useAuthMutations.ts` -- authentication mutation wrappers.
-- [ ] `layers/auth/app/pages/login.vue` -- form, inline 401 and safe return URL.
-- [ ] `layers/auth/app/pages/register.vue` -- six-field registration and matching passwords.
-- [ ] `layers/auth/app/pages/activate-account.vue` -- email and six-digit OTP.
-- [ ] `layers/auth/app/pages/forgot-password.vue` and `reset-password.vue` -- recovery and reset forms.
-- [ ] `layers/auth/app/pages/profile.vue` -- current user, roles, permissions and ADMIN-only edit.
-- [ ] `layers/auth/app/components/EditProfileDialog.vue` -- username/email editing and 422 handling.
-- [ ] Complete session restoration, verification, logout and browser storage handling.
-- [ ] Display login errors without clearing an unrelated session; read the reset token from the query string.
-- [ ] Show neutral password-recovery confirmation and navigate to activation after registration.
-- [ ] Tests: login 401, registration errors, OTP, reset, storage, session replacement and protected access.
+- [x] `layers/auth/nuxt.config.ts` -- register the local auth layer.
+- [x] `layers/auth/app/types/auth.ts` -- authentication request, response and claim types.
+- [x] `layers/auth/app/services/auth.ts` -- login, registration, activation, logout, recovery, reset and current user.
+- [x] `layers/auth/app/composables/useAuthMutations.ts` -- authentication mutation wrappers.
+- [x] `layers/auth/app/pages/login.vue` -- form, inline 401 and safe return URL.
+- [x] `layers/auth/app/pages/register.vue` -- six-field registration and matching passwords.
+- [x] `layers/auth/app/pages/activate-account.vue` -- email and six-digit OTP.
+- [x] `layers/auth/app/pages/forgot-password.vue` and `reset-password.vue` -- recovery and reset forms.
+- [x] `layers/auth/app/pages/profile.vue` -- current user, roles, permissions and ADMIN-only edit.
+- [x] `layers/auth/app/components/EditProfileDialog.vue` -- username/email editing and 422 handling.
+- [x] Complete session restoration, verification, logout and browser storage handling.
+- [x] Display login errors without clearing an unrelated session; read the reset token from the query string.
+- [x] Show neutral password-recovery confirmation and navigate to activation after registration.
+- [x] Tests: login 401, registration errors, OTP, reset, storage, session replacement and protected access.
 
 ## feature/rbac
 

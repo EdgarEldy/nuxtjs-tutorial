@@ -66,8 +66,10 @@ export default defineNuxtPlugin((nuxtApp) => {
             if (request?.method?.toLowerCase() === 'get' && request.url?.split('?')[0] === '/auth/me') {
               useSnackbar().show('Session verification failed. Please sign in again.', 'error')
             }
-            const route = useRouter().currentRoute.value.fullPath
-            return navigateTo(`/login?returnUrl=${encodeURIComponent(safeReturnUrl(route))}`)
+            const route = useRouter().currentRoute.value
+            // A failed post-login verification must retain the original destination.
+            const destination = route.path === '/login' ? route.query.returnUrl : route.fullPath
+            return navigateTo(`/login?returnUrl=${encodeURIComponent(safeReturnUrl(destination, '/categories'))}`)
           })
         } catch {
           // A navigation failure must not replace the transport error.
