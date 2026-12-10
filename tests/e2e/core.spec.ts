@@ -30,6 +30,42 @@ test('verifies a restored session before showing the dashboard', async ({ page }
   expect(checks).toBe(1)
 })
 
+test('keeps dashboard content clear of the app bar and navigation drawer', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await page.route('**/api/v1/auth/me', route =>
+    route.fulfill({ status: 200, json: { success: true, message: 'ok', data: {}, timestamp: '' } }),
+  )
+  await page.addInitScript(() => {
+    const claims = { sub: 'alex', jti: 'layout-session', roles: ['ADMIN'], permissions: [], exp: Math.floor(Date.now() / 1000) + 3600 }
+    const payload = btoa(JSON.stringify(claims)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
+    sessionStorage.setItem('nuxt-tutorial-token', `h.${payload}.s`)
+  })
+  await page.goto('/')
+  const heading = page.getByRole('heading', { name: 'Dashboard', exact: true })
+  const drawer = page.locator('.v-navigation-drawer')
+  const appBar = page.locator('.v-app-bar')
+  await expect(heading).toBeVisible()
+  await expect.poll(async () => {
+    const headingBox = await heading.boundingBox()
+    const drawerBox = await drawer.boundingBox()
+    if (!headingBox || !drawerBox) return -1
+    return headingBox.x - (drawerBox.x + drawerBox.width)
+  }).toBeGreaterThanOrEqual(0)
+  await expect.poll(async () => {
+    const headingBox = await heading.boundingBox()
+    const appBarBox = await appBar.boundingBox()
+    if (!headingBox || !appBarBox) return -1
+    return headingBox.y - (appBarBox.y + appBarBox.height)
+  }).toBeGreaterThanOrEqual(0)
+  await expect(page.getByRole('link', { name: 'View all' })).toHaveCount(0)
+
+  await page.getByRole('button', { name: 'Toggle navigation' }).click()
+  await expect.poll(async () => (await heading.boundingBox())?.x).toBeLessThan(248)
+  await page.setViewportSize({ width: 390, height: 844 })
+  await expect(heading).toBeInViewport()
+  await expect(page.getByText('Total Revenue')).toBeInViewport()
+})
+
 test('remote logout clears the matching persistent tab but not a temporary tab', async ({ page, context }) => {
   await context.route('**/api/v1/auth/me', route =>
     route.fulfill({ status: 200, json: { success: true, message: 'ok', data: {}, timestamp: '' } }),
