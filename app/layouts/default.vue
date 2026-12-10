@@ -98,8 +98,9 @@ async function signOut(): Promise<void> {
       </ClientOnly>
     </v-app-bar>
     <v-main class="shell-main">
-      <!-- NuxtLayout supplies the current file-based page through this slot. -->
-      <slot />
+      <div class="shell-content">
+        <slot />
+      </div>
     </v-main>
   </v-layout>
 </template>
@@ -116,6 +117,7 @@ async function signOut(): Promise<void> {
 .section-label { padding: 0.65rem 1rem; color: rgba(199, 210, 254, 0.7); font-size: 0.68rem; font-weight: 700; text-transform: uppercase; }
 .drawer-footer { margin: 1rem; padding: 0.75rem; border: 1px solid rgba(165, 180, 252, 0.2); border-radius: 0.75rem; }
 .top-bar { border-bottom: 1px solid rgba(var(--v-theme-on-surface), 0.08); }
-.shell-main { min-width: 0; padding: 2rem; }
-@media (max-width: 700px) { .shell-main { padding: 1rem; } }
+.shell-main { min-width: 0; }
+.shell-content { min-width: 0; padding: 2rem; }
+@media (max-width: 700px) { .shell-content { padding: 1rem; } }
 </style>
