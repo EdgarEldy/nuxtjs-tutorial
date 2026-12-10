@@ -2,6 +2,9 @@
 // definePageMeta is analyzed by Nuxt when it creates the file-based route.
 definePageMeta({ layout: 'default', middleware: ['authenticated'] })
 
+const ordersPath = '/orders'
+const ordersAvailable = useRouter().hasRoute('orders')
+
 interface DemoOrder {
   id: string
   customer: string
@@ -58,7 +61,7 @@ function statusColor(status: DemoOrder['status']): string {
     <v-card rounded="lg" variant="flat">
       <div class="orders-heading">
         <div><h2>Recent Orders</h2><p>A quick look at the latest store activity</p></div>
-        <NuxtLink to="/orders">View all</NuxtLink>
+        <NuxtLink v-if="ordersAvailable" :to="ordersPath">View all</NuxtLink>
       </div>
       <v-table>
         <thead><tr><th scope="col">Order #</th><th scope="col">Customer</th><th scope="col">Date</th><th scope="col">Total</th><th scope="col">Status</th></tr></thead>
