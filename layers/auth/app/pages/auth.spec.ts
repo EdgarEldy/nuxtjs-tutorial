@@ -108,8 +108,8 @@ describe('authentication pages', () => {
 
   it.each([
     ['/profile?tab=details', '/profile?tab=details'],
-    ['//evil.example', '/categories'],
-    ['/%2f%2fevil.example', '/categories'],
+    ['//evil.example', '/'],
+    ['/%2f%2fevil.example', '/'],
   ])('redirects safely from %s', async (returnUrl, destination) => {
     query = { returnUrl }
     const view = setup(Login)
@@ -128,7 +128,7 @@ describe('authentication pages', () => {
     await fireEvent.update(view.getByLabelText('Password'), 'secret')
     await fireEvent.click(view.getByLabelText('Remember me'))
     await fireEvent.click(view.getByRole('button', { name: 'Sign in' }))
-    await waitFor(() => expect(navigate).toHaveBeenCalledWith('/categories'))
+    await waitFor(() => expect(navigate).toHaveBeenCalledWith('/'))
     expect(sessionStorage.getItem('nuxt-tutorial-token')).toBe(useAuthStore().token)
     expect(localStorage.getItem('nuxt-tutorial-token')).toBeNull()
   })
