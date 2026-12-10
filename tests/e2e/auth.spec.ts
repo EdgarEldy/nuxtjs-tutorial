@@ -44,6 +44,21 @@ test('login verifies the session before opening a protected profile', async ({ p
   expect(checks).toBeGreaterThanOrEqual(1)
 })
 
+test('login without a return URL opens the dashboard', async ({ page }) => {
+  await page.route('**/api/v1/auth/login', route => route.fulfill({
+    status: 200, json: { success: true, data: { access_token: token(), refresh_token: 'unused', token_type: 'Bearer', expires_in: 3600 } },
+  }))
+  await page.route('**/api/v1/auth/me', route =>
+    route.fulfill({ status: 200, json: { success: true, data: user } }),
+  )
+  await page.goto('/login')
+  await page.getByLabel('Email').fill('alex@example.com')
+  await page.getByLabel('Password', { exact: true }).fill('example')
+  await page.getByRole('button', { name: 'Sign in' }).click()
+  await expect(page).toHaveURL(/\/$/)
+  await expect(page.getByRole('heading', { name: 'Dashboard', exact: true })).toBeVisible()
+})
+
 test('verification failure clears the new session without opening private data', async ({ page }) => {
   await page.route('**/api/v1/auth/login', route => route.fulfill({
     status: 200, json: { success: true, data: { access_token: token(), refresh_token: 'unused', token_type: 'Bearer', expires_in: 3600 } },
