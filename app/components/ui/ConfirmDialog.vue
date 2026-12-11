@@ -29,10 +29,10 @@ const emit = defineEmits<{ 'update:modelValue': [value: boolean]; confirm: [] }>
       <v-card-text><slot>{{ message }}</slot></v-card-text>
       <v-card-actions>
         <v-spacer />
-        <v-btn variant="outlined" :disabled="loading" :title="`Cancel ${title.toLowerCase()}`" @click="emit('update:modelValue', false)">
+        <v-btn variant="outlined" :disabled="loading" :title="`Cancel ${title.toLowerCase()}`" :aria-label="`Cancel ${title.toLowerCase()}`" @click="emit('update:modelValue', false)">
           {{ cancelText }}
         </v-btn>
-        <v-btn :color="confirmColor" :loading="loading" :disabled="loading" :title="`${confirmText} ${title.toLowerCase()}`" @click="emit('confirm')">
+        <v-btn :color="confirmColor" :loading="loading" :disabled="loading" :title="`${confirmText} ${title.toLowerCase()}`" :aria-label="`${confirmText} ${title.toLowerCase()}`" @click="emit('confirm')">
           {{ confirmText }}
         </v-btn>
       </v-card-actions>
