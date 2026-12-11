@@ -56,7 +56,7 @@ async function remove(): Promise<void> {
         <span v-role="'ADMIN'">
           <v-menu>
             <template #activator="{ props }"><v-btn v-bind="props" icon="mdi-dots-vertical" variant="text" title="Open permission actions" aria-label="Open permission actions" /></template>
-            <v-list><v-list-item title="Delete" role="button" tabindex="0" class="text-error" @click="confirm(item)" /></v-list>
+            <v-list><v-list-item title="Delete" aria-label="Delete permission" class="text-error" @click="confirm(item)" /></v-list>
           </v-menu>
         </span>
       </template>
