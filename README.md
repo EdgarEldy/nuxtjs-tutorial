@@ -891,22 +891,22 @@ Depends on `feature/auth`. Administration pages use ADMIN middleware.
 
 All paths below are under `layers/administration/app/`.
 
-- [ ] `types/users.ts`, `services/users.ts` -- user models and list, detail, update, delete, lock, unlock and role assignment.
-- [ ] `composables/useUsers.ts`, `useUserMutations.ts` -- user queries and mutations.
-- [ ] `pages/admin/users.vue` -- paginated table, ADMIN actions and self-lock prevention.
-- [ ] `components/EditUserDialog.vue`, `ManageRolesDialog.vue` -- edit user and submit non-empty role diffs.
-- [ ] `types/roles.ts`, `services/roles.ts` -- role models, CRUD and permission assignment.
-- [ ] `composables/useRoles.ts`, `useRoleMutations.ts` -- role queries and mutations.
-- [ ] `pages/admin/roles.vue` -- role table and CRUD, including 422 errors.
-- [ ] `components/RoleFormDialog.vue`, `ManagePermissionsDialog.vue` -- role form and non-empty permission diffs.
-- [ ] `types/permissions.ts`, `services/permissions.ts` -- permission models, list, create and delete.
-- [ ] `composables/usePermissions.ts`, `usePermissionMutations.ts` -- permission queries and mutations.
-- [ ] `pages/admin/permissions.vue`, `components/PermissionFormDialog.vue` -- permission table and form.
-- [ ] `layers/administration/nuxt.config.ts` -- configure the layer; preserve `/users`, `/roles` and `/permissions` aliases or redirects.
-- [ ] Protect administration routes and actions with ADMIN checks. Prevent locking the current account.
-- [ ] Submit a single PATCH containing only added and removed IDs; disable saving an empty diff.
-- [ ] Show assigned-role and assigned-permission deletion errors without removing the row.
-- [ ] Tests: access, paginated options, PATCH diffs, self-lock prevention and 422 handling.
+- [x] `types/users.ts`, `services/users.ts` -- user models and list, detail, update, delete, lock, unlock and role assignment.
+- [x] `composables/useUsers.ts`, `useUserMutations.ts` -- user queries and mutations.
+- [x] `pages/admin/users.vue` -- paginated table, ADMIN actions and self-lock prevention.
+- [x] `components/EditUserDialog.vue`, `ManageRolesDialog.vue` -- edit user and submit non-empty role diffs.
+- [x] `types/roles.ts`, `services/roles.ts` -- role models, CRUD and permission assignment.
+- [x] `composables/useRoles.ts`, `useRoleMutations.ts` -- role queries and mutations.
+- [x] `pages/admin/roles.vue` -- role table and CRUD, including 422 errors.
+- [x] `components/RoleFormDialog.vue`, `ManagePermissionsDialog.vue` -- role form and non-empty permission diffs.
+- [x] `types/permissions.ts`, `services/permissions.ts` -- permission models, list, create and delete.
+- [x] `composables/usePermissions.ts`, `usePermissionMutations.ts` -- permission queries and mutations.
+- [x] `pages/admin/permissions.vue`, `components/PermissionFormDialog.vue` -- permission table and form.
+- [x] `layers/administration/nuxt.config.ts` -- configure the layer; preserve `/users`, `/roles` and `/permissions` aliases or redirects.
+- [x] Protect administration routes and actions with ADMIN checks. Prevent locking the current account.
+- [x] Submit a single PATCH containing only added and removed IDs; disable saving an empty diff.
+- [x] Show assigned-role and assigned-permission deletion errors without removing the row.
+- [x] Tests: access, paginated options, PATCH diffs, self-lock prevention and 422 handling.
 
 ## feature/categories
 
