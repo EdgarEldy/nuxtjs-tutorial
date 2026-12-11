@@ -13,7 +13,7 @@ const emit = defineEmits<{ retry: [] }>()
         <strong>{{ title }}</strong>
         <div>{{ message }}</div>
       </div>
-      <v-btn v-if="retryable" variant="outlined" color="error" prepend-icon="mdi-refresh" title="Retry loading" @click="emit('retry')">
+      <v-btn v-if="retryable" variant="outlined" color="error" prepend-icon="mdi-refresh" title="Retry loading" aria-label="Retry loading" @click="emit('retry')">
         Retry
       </v-btn>
     </div>
