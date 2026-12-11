@@ -12,7 +12,7 @@ describe('ErrorBanner', () => {
       global: { stubs: { VAlert: { template: '<div role="alert"><slot /></div>' }, VBtn: { template: '<button><slot /></button>' } } },
     })
     expect(screen.getByRole('alert').textContent).toContain('Please try again.')
-    await fireEvent.click(screen.getByRole('button', { name: 'Retry' }))
+    await fireEvent.click(screen.getByRole('button', { name: 'Retry loading' }))
     expect(view.emitted('retry')).toEqual([[]])
   })
 })
