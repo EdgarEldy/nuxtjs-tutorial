@@ -4,7 +4,7 @@ import tseslint from 'typescript-eslint'
 // Flat configuration applies Vue template parsing and TypeScript rules together.
 export default tseslint.config(
   {
-    ignores: ['.nuxt/**', '.output/**', '.data/**', '.nitro/**', 'dist/**', 'node_modules/**', 'coverage/**'],
+    ignores: ['.nuxt/**', '.output/**', '.data/**', '.nitro/**', '.github/modernize/.runtime/**', 'dist/**', 'node_modules/**', 'coverage/**'],
   },
   ...tseslint.configs.recommended,
   ...vue.configs['flat/essential'],
