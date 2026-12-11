@@ -27,7 +27,7 @@ describe('ConfirmDialog', () => {
     await screen.findByText('Continue?')
     await fireEvent.keyDown(document, { key: 'Escape' })
     expect(view.emitted('update:modelValue')).toBeUndefined()
-    expect(screen.getByRole('button', { name: 'Confirm' }).hasAttribute('disabled')).toBe(true)
+    expect(screen.getByRole('button', { name: 'Confirm delete' }).hasAttribute('disabled')).toBe(true)
     await view.rerender({ modelValue: true, title: 'Delete', message: 'Continue?', loading: false })
     await fireEvent.keyDown(document, { key: 'Escape' })
     await waitFor(() => expect(view.emitted('update:modelValue')).toEqual([[false]]))
