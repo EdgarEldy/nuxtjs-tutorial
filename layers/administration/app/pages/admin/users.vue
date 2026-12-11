@@ -114,10 +114,10 @@ async function confirmDelete(): Promise<void> {
               <v-btn v-bind="props" icon="mdi-dots-vertical" variant="text" title="Open user actions" aria-label="Open user actions" />
             </template>
             <v-list>
-              <v-list-item title="Edit" role="button" tabindex="0" @click="open(item, 'edit')" />
-              <v-list-item title="Manage roles" role="button" tabindex="0" @click="open(item, 'roles')" />
-              <v-list-item :title="item.account_locked ? 'Unlock' : 'Lock'" role="button" tabindex="0" :disabled="(!item.account_locked && (!currentUser || currentUser.id === item.id)) || lockMutation.isPending.value || unlockMutation.isPending.value" @click="toggleLock(item)" />
-              <v-list-item title="Delete" role="button" tabindex="0" class="text-error" @click="open(item, 'delete')" />
+              <v-list-item title="Edit" aria-label="Edit user" @click="open(item, 'edit')" />
+              <v-list-item title="Manage roles" aria-label="Manage user roles" @click="open(item, 'roles')" />
+              <v-list-item :title="item.account_locked ? 'Unlock' : 'Lock'" :aria-label="item.account_locked ? 'Unlock user' : 'Lock user'" :disabled="(!item.account_locked && (!currentUser || currentUser.id === item.id)) || lockMutation.isPending.value || unlockMutation.isPending.value" @click="toggleLock(item)" />
+              <v-list-item title="Delete" aria-label="Delete user" class="text-error" @click="open(item, 'delete')" />
             </v-list>
           </v-menu>
         </span>
