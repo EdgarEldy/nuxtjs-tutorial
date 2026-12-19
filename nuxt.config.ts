@@ -23,6 +23,9 @@ export default defineNuxtConfig({
         },
       },
     },
+    // Bundling Vuetify into the server chunk lets Vite strip its CSS imports; leaving it
+    // external makes Nitro copy raw .css files that Node's ESM loader cannot import.
+    ssr: { noExternal: ['vuetify'] },
   },
   // Nitro chooses rendering per incoming URL; client middleware still guards navigation.
   routeRules: {
