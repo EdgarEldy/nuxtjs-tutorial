@@ -5,7 +5,7 @@ export default defineNuxtConfig({
   typescript: { strict: true },
   modules: ['@pinia/nuxt'],
   // Extending the layer registers its file-based routes and auto-imports.
-  extends: ['./layers/auth', './layers/administration'],
+  extends: ['./layers/auth', './layers/administration', './layers/categories'],
   // Only runtimeConfig.public is serialized to the browser payload.
   runtimeConfig: {
     apiBaseUrl: 'http://localhost:8080/api/v1',
@@ -23,6 +23,9 @@ export default defineNuxtConfig({
         },
       },
     },
+    // Bundling Vuetify into the server chunk lets Vite strip its CSS imports; leaving it
+    // external makes Nitro copy raw .css files that Node's ESM loader cannot import.
+    ssr: { noExternal: ['vuetify'] },
   },
   // Nitro chooses rendering per incoming URL; client middleware still guards navigation.
   routeRules: {
