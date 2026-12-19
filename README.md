@@ -921,15 +921,15 @@ Depends on `feature/core-architecture`.
 
 All paths below are under `layers/categories/`.
 
-- [ ] `nuxt.config.ts` -- register the category layer.
-- [ ] `app/types/categories.ts`, `app/services/categories.ts` -- models and public-read/authenticated-write operations.
-- [ ] `app/composables/useCategories.ts`, `useCategoryMutations.ts` -- query and mutation wrappers.
-- [ ] `app/pages/categories/index.vue` -- paginated table and explicit loading, error and empty states.
-- [ ] `app/pages/categories/[id].vue` -- category detail and products table.
-- [ ] `app/components/CategoryFormDialog.vue` -- create/edit form and validation.
-- [ ] Use `publicApi` for reads and `api` for writes; use kebab action menus and confirm deletion.
-- [ ] Keep a category visible and show the backend message if deletion returns 422.
-- [ ] Tests: public SSR, list states, validation and 422 deletion refusal.
+- [x] `nuxt.config.ts` -- register the category layer.
+- [x] `app/types/categories.ts`, `app/services/categories.ts` -- models and public-read/authenticated-write operations.
+- [x] `app/composables/useCategories.ts`, `useCategoryMutations.ts` -- query and mutation wrappers.
+- [x] `app/pages/categories/index.vue` -- paginated table and explicit loading, error and empty states.
+- [x] `app/pages/categories/[id].vue` -- category detail and products table.
+- [x] `app/components/CategoryFormDialog.vue` -- create/edit form and validation.
+- [x] Use `publicApi` for reads and `api` for writes; use kebab action menus and confirm deletion.
+- [x] Keep a category visible and show the backend message if deletion returns 422.
+- [x] Tests: public SSR, list states, validation and 422 deletion refusal.
 
 ## feature/products
 
