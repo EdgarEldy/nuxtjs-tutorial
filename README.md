@@ -968,16 +968,16 @@ Depends on `feature/auth`.
 
 All paths below are under `layers/customers/`.
 
-- [ ] `nuxt.config.ts` -- register the customer layer.
-- [ ] `app/types/customers.ts`, `app/services/customers.ts` -- customer models and authenticated operations.
-- [ ] `app/composables/useCustomers.ts`, `useCustomerMutations.ts` -- queries and mutations.
-- [ ] `app/pages/customers/index.vue` -- paginated list and debounced name search.
-- [ ] `app/pages/customers/[id]/index.vue` -- customer information, ordered products and total.
-- [ ] `app/pages/customers/[id]/orders.vue` -- paginated order history.
-- [ ] `app/components/CustomerFormDialog.vue` -- five-field form, telephone rule and 422 handling.
-- [ ] Use `api` for every customer endpoint. Render ordered products as one row per order, keyed by `order_id`.
-- [ ] Load history from `/customers/{id}/orders` and keep the form open on duplicate-email 422.
-- [ ] Tests: search, duplicate email, repeated product orders, history and session isolation.
+- [x] `nuxt.config.ts` -- register the customer layer.
+- [x] `app/types/customers.ts`, `app/services/customers.ts` -- customer models and authenticated operations.
+- [x] `app/composables/useCustomers.ts`, `useCustomerMutations.ts` -- queries and mutations.
+- [x] `app/pages/customers/index.vue` -- paginated list and debounced name search.
+- [x] `app/pages/customers/[id]/index.vue` -- customer information, ordered products and total.
+- [x] `app/pages/customers/[id]/orders.vue` -- paginated order history.
+- [x] `app/components/CustomerFormDialog.vue` -- five-field form, telephone rule and 422 handling.
+- [x] Use `api` for every customer endpoint. Render ordered products as one row per order, keyed by `order_id`.
+- [x] Load history from `/customers/{id}/orders` and keep the form open on duplicate-email 422.
+- [x] Tests: search, duplicate email, repeated product orders, history and session isolation.
 
 ## feature/orders
 
