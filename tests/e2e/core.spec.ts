@@ -57,7 +57,8 @@ test('keeps dashboard content clear of the app bar and navigation drawer', async
     if (!headingBox || !appBarBox) return -1
     return headingBox.y - (appBarBox.y + appBarBox.height)
   }).toBeGreaterThanOrEqual(0)
-  await expect(page.getByRole('link', { name: 'View all' })).toHaveCount(0)
+  // The orders route now exists (feature/orders), so the dashboard's "View all" link is shown.
+  await expect(page.getByRole('link', { name: 'View all' })).toHaveAttribute('href', '/orders')
 
   await page.getByRole('button', { name: 'Toggle navigation' }).click()
   await expect.poll(async () => (await heading.boundingBox())?.x).toBeLessThan(248)
