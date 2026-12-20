@@ -851,7 +851,7 @@ Depends on `feature/core-architecture`.
 
 | Route | Operation | Behavior |
 |---|---|---|
-| `/login` | `POST /auth/login` | Email and password; inline 401; redirect to safe return URL or `/categories`. |
+| `/login` | `POST /auth/login` | Email and password; inline 401; redirect to safe return URL or `/`. |
 | `/register` | `POST /auth/register` | Six fields; continue to account activation. |
 | `/activate-account` | `POST /auth/activate-account` | Email and six-digit OTP; show 400 errors; success returns to login. |
 | `/forgot-password` | `POST /auth/forgot-password` | Email; neutral confirmation. |
@@ -860,20 +860,20 @@ Depends on `feature/core-architecture`.
 
 ### Tasks
 
-- [ ] `layers/auth/nuxt.config.ts` -- register the local auth layer.
-- [ ] `layers/auth/app/types/auth.ts` -- authentication request, response and claim types.
-- [ ] `layers/auth/app/services/auth.ts` -- login, registration, activation, logout, recovery, reset and current user.
-- [ ] `layers/auth/app/composables/useAuthMutations.ts` -- authentication mutation wrappers.
-- [ ] `layers/auth/app/pages/login.vue` -- form, inline 401 and safe return URL.
-- [ ] `layers/auth/app/pages/register.vue` -- six-field registration and matching passwords.
-- [ ] `layers/auth/app/pages/activate-account.vue` -- email and six-digit OTP.
-- [ ] `layers/auth/app/pages/forgot-password.vue` and `reset-password.vue` -- recovery and reset forms.
-- [ ] `layers/auth/app/pages/profile.vue` -- current user, roles, permissions and ADMIN-only edit.
-- [ ] `layers/auth/app/components/EditProfileDialog.vue` -- username/email editing and 422 handling.
-- [ ] Complete session restoration, verification, logout and browser storage handling.
-- [ ] Display login errors without clearing an unrelated session; read the reset token from the query string.
-- [ ] Show neutral password-recovery confirmation and navigate to activation after registration.
-- [ ] Tests: login 401, registration errors, OTP, reset, storage, session replacement and protected access.
+- [x] `layers/auth/nuxt.config.ts` -- register the local auth layer.
+- [x] `layers/auth/app/types/auth.ts` -- authentication request, response and claim types.
+- [x] `layers/auth/app/services/auth.ts` -- login, registration, activation, logout, recovery, reset and current user.
+- [x] `layers/auth/app/composables/useAuthMutations.ts` -- authentication mutation wrappers.
+- [x] `layers/auth/app/pages/login.vue` -- form, inline 401 and safe return URL.
+- [x] `layers/auth/app/pages/register.vue` -- six-field registration and matching passwords.
+- [x] `layers/auth/app/pages/activate-account.vue` -- email and six-digit OTP.
+- [x] `layers/auth/app/pages/forgot-password.vue` and `reset-password.vue` -- recovery and reset forms.
+- [x] `layers/auth/app/pages/profile.vue` -- current user, roles, permissions and ADMIN-only edit.
+- [x] `layers/auth/app/components/EditProfileDialog.vue` -- username/email editing and 422 handling.
+- [x] Complete session restoration, verification, logout and browser storage handling.
+- [x] Display login errors without clearing an unrelated session; read the reset token from the query string.
+- [x] Show neutral password-recovery confirmation and navigate to activation after registration.
+- [x] Tests: login 401, registration errors, OTP, reset, storage, session replacement and protected access.
 
 ## feature/rbac
 
@@ -891,22 +891,22 @@ Depends on `feature/auth`. Administration pages use ADMIN middleware.
 
 All paths below are under `layers/administration/app/`.
 
-- [ ] `types/users.ts`, `services/users.ts` -- user models and list, detail, update, delete, lock, unlock and role assignment.
-- [ ] `composables/useUsers.ts`, `useUserMutations.ts` -- user queries and mutations.
-- [ ] `pages/admin/users.vue` -- paginated table, ADMIN actions and self-lock prevention.
-- [ ] `components/EditUserDialog.vue`, `ManageRolesDialog.vue` -- edit user and submit non-empty role diffs.
-- [ ] `types/roles.ts`, `services/roles.ts` -- role models, CRUD and permission assignment.
-- [ ] `composables/useRoles.ts`, `useRoleMutations.ts` -- role queries and mutations.
-- [ ] `pages/admin/roles.vue` -- role table and CRUD, including 422 errors.
-- [ ] `components/RoleFormDialog.vue`, `ManagePermissionsDialog.vue` -- role form and non-empty permission diffs.
-- [ ] `types/permissions.ts`, `services/permissions.ts` -- permission models, list, create and delete.
-- [ ] `composables/usePermissions.ts`, `usePermissionMutations.ts` -- permission queries and mutations.
-- [ ] `pages/admin/permissions.vue`, `components/PermissionFormDialog.vue` -- permission table and form.
-- [ ] `layers/administration/nuxt.config.ts` -- configure the layer; preserve `/users`, `/roles` and `/permissions` aliases or redirects.
-- [ ] Protect administration routes and actions with ADMIN checks. Prevent locking the current account.
-- [ ] Submit a single PATCH containing only added and removed IDs; disable saving an empty diff.
-- [ ] Show assigned-role and assigned-permission deletion errors without removing the row.
-- [ ] Tests: access, paginated options, PATCH diffs, self-lock prevention and 422 handling.
+- [x] `types/users.ts`, `services/users.ts` -- user models and list, detail, update, delete, lock, unlock and role assignment.
+- [x] `composables/useUsers.ts`, `useUserMutations.ts` -- user queries and mutations.
+- [x] `pages/admin/users.vue` -- paginated table, ADMIN actions and self-lock prevention.
+- [x] `components/EditUserDialog.vue`, `ManageRolesDialog.vue` -- edit user and submit non-empty role diffs.
+- [x] `types/roles.ts`, `services/roles.ts` -- role models, CRUD and permission assignment.
+- [x] `composables/useRoles.ts`, `useRoleMutations.ts` -- role queries and mutations.
+- [x] `pages/admin/roles.vue` -- role table and CRUD, including 422 errors.
+- [x] `components/RoleFormDialog.vue`, `ManagePermissionsDialog.vue` -- role form and non-empty permission diffs.
+- [x] `types/permissions.ts`, `services/permissions.ts` -- permission models, list, create and delete.
+- [x] `composables/usePermissions.ts`, `usePermissionMutations.ts` -- permission queries and mutations.
+- [x] `pages/admin/permissions.vue`, `components/PermissionFormDialog.vue` -- permission table and form.
+- [x] `layers/administration/nuxt.config.ts` -- configure the layer; preserve `/users`, `/roles` and `/permissions` aliases or redirects.
+- [x] Protect administration routes and actions with ADMIN checks. Prevent locking the current account.
+- [x] Submit a single PATCH containing only added and removed IDs; disable saving an empty diff.
+- [x] Show assigned-role and assigned-permission deletion errors without removing the row.
+- [x] Tests: access, paginated options, PATCH diffs, self-lock prevention and 422 handling.
 
 ## feature/categories
 
@@ -921,15 +921,15 @@ Depends on `feature/core-architecture`.
 
 All paths below are under `layers/categories/`.
 
-- [ ] `nuxt.config.ts` -- register the category layer.
-- [ ] `app/types/categories.ts`, `app/services/categories.ts` -- models and public-read/authenticated-write operations.
-- [ ] `app/composables/useCategories.ts`, `useCategoryMutations.ts` -- query and mutation wrappers.
-- [ ] `app/pages/categories/index.vue` -- paginated table and explicit loading, error and empty states.
-- [ ] `app/pages/categories/[id].vue` -- category detail and products table.
-- [ ] `app/components/CategoryFormDialog.vue` -- create/edit form and validation.
-- [ ] Use `publicApi` for reads and `api` for writes; use kebab action menus and confirm deletion.
-- [ ] Keep a category visible and show the backend message if deletion returns 422.
-- [ ] Tests: public SSR, list states, validation and 422 deletion refusal.
+- [x] `nuxt.config.ts` -- register the category layer.
+- [x] `app/types/categories.ts`, `app/services/categories.ts` -- models and public-read/authenticated-write operations.
+- [x] `app/composables/useCategories.ts`, `useCategoryMutations.ts` -- query and mutation wrappers.
+- [x] `app/pages/categories/index.vue` -- paginated table and explicit loading, error and empty states.
+- [x] `app/pages/categories/[id].vue` -- category detail and products table.
+- [x] `app/components/CategoryFormDialog.vue` -- create/edit form and validation.
+- [x] Use `publicApi` for reads and `api` for writes; use kebab action menus and confirm deletion.
+- [x] Keep a category visible and show the backend message if deletion returns 422.
+- [x] Tests: public SSR, list states, validation and 422 deletion refusal.
 
 ## feature/products
 
@@ -944,15 +944,15 @@ Depends on `feature/categories`.
 
 All paths below are under `layers/products/`.
 
-- [ ] `nuxt.config.ts` -- register the product layer.
-- [ ] `app/types/products.ts`, `app/services/products.ts` -- models and filtered list, detail and CRUD.
-- [ ] `app/composables/useProducts.ts`, `useProductMutations.ts` -- queries and mutations.
-- [ ] `app/pages/products/index.vue` -- paginated table and category, name and price filters; reset page and omit empty filters.
-- [ ] `app/pages/products/[id].vue` -- product information and images.
-- [ ] `app/components/ProductFormDialog.vue` -- category selector, positive price and 409 reload handling.
-- [ ] Use `publicApi` for reads and `api` for writes; fetch all category options across pages.
-- [ ] Format `unit_price` as currency, show images and primary image, and keep the form open on 409.
-- [ ] Tests: public SSR, filter parameters, complete category options, validation and conflicts.
+- [x] `nuxt.config.ts` -- register the product layer.
+- [x] `app/types/products.ts`, `app/services/products.ts` -- models and filtered list, detail and CRUD.
+- [x] `app/composables/useProducts.ts`, `useProductMutations.ts` -- queries and mutations.
+- [x] `app/pages/products/index.vue` -- paginated table and category, name and price filters; reset page and omit empty filters.
+- [x] `app/pages/products/[id].vue` -- product information and images.
+- [x] `app/components/ProductFormDialog.vue` -- category selector, positive price and 409 reload handling.
+- [x] Use `publicApi` for reads and `api` for writes; fetch all category options across pages.
+- [x] Format `unit_price` as currency, show images and primary image, and keep the form open on 409.
+- [x] Tests: public SSR, filter parameters, complete category options, validation and conflicts.
 
 ## feature/customers
 
@@ -968,16 +968,16 @@ Depends on `feature/auth`.
 
 All paths below are under `layers/customers/`.
 
-- [ ] `nuxt.config.ts` -- register the customer layer.
-- [ ] `app/types/customers.ts`, `app/services/customers.ts` -- customer models and authenticated operations.
-- [ ] `app/composables/useCustomers.ts`, `useCustomerMutations.ts` -- queries and mutations.
-- [ ] `app/pages/customers/index.vue` -- paginated list and debounced name search.
-- [ ] `app/pages/customers/[id]/index.vue` -- customer information, ordered products and total.
-- [ ] `app/pages/customers/[id]/orders.vue` -- paginated order history.
-- [ ] `app/components/CustomerFormDialog.vue` -- five-field form, telephone rule and 422 handling.
-- [ ] Use `api` for every customer endpoint. Render ordered products as one row per order, keyed by `order_id`.
-- [ ] Load history from `/customers/{id}/orders` and keep the form open on duplicate-email 422.
-- [ ] Tests: search, duplicate email, repeated product orders, history and session isolation.
+- [x] `nuxt.config.ts` -- register the customer layer.
+- [x] `app/types/customers.ts`, `app/services/customers.ts` -- customer models and authenticated operations.
+- [x] `app/composables/useCustomers.ts`, `useCustomerMutations.ts` -- queries and mutations.
+- [x] `app/pages/customers/index.vue` -- paginated list and debounced name search.
+- [x] `app/pages/customers/[id]/index.vue` -- customer information, ordered products and total.
+- [x] `app/pages/customers/[id]/orders.vue` -- paginated order history.
+- [x] `app/components/CustomerFormDialog.vue` -- five-field form, telephone rule and 422 handling.
+- [x] Use `api` for every customer endpoint. Render ordered products as one row per order, keyed by `order_id`.
+- [x] Load history from `/customers/{id}/orders` and keep the form open on duplicate-email 422.
+- [x] Tests: search, duplicate email, repeated product orders, history and session isolation.
 
 ## feature/orders
 
@@ -993,25 +993,25 @@ Depends on `feature/products` and `feature/customers`.
 
 All paths below are under `layers/orders/`.
 
-- [ ] `nuxt.config.ts` -- register the order layer.
-- [ ] `app/types/orders.ts` -- order, item, customer and cart request/response types.
-- [ ] `app/services/cart.ts` -- get cart, add/update/remove item and clear cart.
-- [ ] `app/services/orders.ts` -- list, detail, bodyless checkout, update, status and delete.
-- [ ] `app/composables/useCart.ts`, `useOrders.ts`, `useOrderMutations.ts` -- cart and order queries and mutations.
-- [ ] `app/pages/orders/index.vue` -- flat table, page-limited filters and status badges.
-- [ ] `app/pages/orders/[id].vue` -- order number, status, customer, items and server total.
-- [ ] `app/components/OrderFormDialog.vue` -- cart preview and checkout on create; direct PUT on edit; handle null associations.
-- [ ] `app/components/OrderStatusDialog.vue` -- ADMIN status changes.
-- [ ] Use `api` for every cart and order endpoint; support adding and removing cart items.
-- [ ] Label the cart total as an estimate; show server `total_amount` after checkout and use direct PUT on edit.
-- [ ] Fetch all customer and product selector options across pages; validate positive integer quantities.
-- [ ] Tests: HTTP methods/bodies, status, cart, total, pagination, authorization and session changes.
+- [x] `nuxt.config.ts` -- register the order layer.
+- [x] `app/types/orders.ts` -- order, item, customer and cart request/response types.
+- [x] `app/services/cart.ts` -- get cart, add/update/remove item and clear cart.
+- [x] `app/services/orders.ts` -- list, detail, bodyless checkout, update, status and delete.
+- [x] `app/composables/useCart.ts`, `useOrders.ts`, `useOrderMutations.ts` -- cart and order queries and mutations.
+- [x] `app/pages/orders/index.vue` -- flat table, page-limited filters and status badges.
+- [x] `app/pages/orders/[id].vue` -- order number, status, customer, items and server total.
+- [x] `app/components/OrderFormDialog.vue` -- cart preview and checkout on create; direct PUT on edit; handle null associations.
+- [x] `app/components/OrderStatusDialog.vue` -- ADMIN status changes.
+- [x] Use `api` for every cart and order endpoint; support adding and removing cart items.
+- [x] Label the cart total as an estimate; show server `total_amount` after checkout and use direct PUT on edit.
+- [x] Fetch all customer and product selector options across pages; validate positive integer quantities.
+- [x] Tests: HTTP methods/bodies, status, cart, total, pagination, authorization and session changes.
 
 ## feature/docs
 
-- [ ] Write French guides in `docs/fr/` in one documentation commit.
-- [ ] Write English guides in `docs/en/` in a separate documentation commit.
-- [ ] Document setup, architecture, feature branches, SSR, sessions, API, design, testing,
+- [x] Write French guides in `docs/fr/` in one documentation commit.
+- [x] Write English guides in `docs/en/` in a separate documentation commit.
+- [x] Document setup, architecture, feature branches, SSR, sessions, API, design, testing,
       Docker, CI, deployment and limitations; verify links.
 
 ## Order of work

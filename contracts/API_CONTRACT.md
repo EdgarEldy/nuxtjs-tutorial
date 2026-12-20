@@ -4,6 +4,20 @@
 > `http://localhost:8080/v3/api-docs`, backend `spring-boot-tutorial`).
 > Run `/contract-sync` once the backend is running to refresh the spec.
 
+### Known OpenAPI discrepancies
+
+- The checked-in OpenAPI declares a `200` response for `POST /api/v1/categories`,
+  while the category table below specifies `201`. Confirm the actual status against
+  the running API before relying on either value.
+- List operations describe a required `pageable` query parameter in OpenAPI;
+  this contract describes the individual `page`, `size`, and `sort` parameters.
+  Verify their wire format against the running API.
+- OpenAPI lists additional authentication, password-reset, and product-image
+  operations not specified in this contract. They are outside this tutorial's
+  documented integration and must not be assumed usable here.
+- OpenAPI declares only the success response for the inspected operations; the
+  error and access rules below cannot be verified from those response entries.
+
 ---
 
 ## Single backend
