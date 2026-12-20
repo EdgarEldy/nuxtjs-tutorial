@@ -5,7 +5,7 @@ export default defineNuxtConfig({
   typescript: { strict: true },
   modules: ['@pinia/nuxt'],
   // Extending the layer registers its file-based routes and auto-imports.
-  extends: ['./layers/auth', './layers/administration', './layers/categories', './layers/products'],
+  extends: ['./layers/auth', './layers/administration', './layers/categories', './layers/products', './layers/customers'],
   // Only runtimeConfig.public is serialized to the browser payload.
   runtimeConfig: {
     apiBaseUrl: 'http://localhost:8080/api/v1',
