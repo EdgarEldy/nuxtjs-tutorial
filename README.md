@@ -1009,7 +1009,7 @@ All paths below are under `layers/orders/`.
 
 ## feature/docs
 
-- [ ] Write French guides in `docs/fr/` in one documentation commit.
+- [x] Write French guides in `docs/fr/` in one documentation commit.
 - [ ] Write English guides in `docs/en/` in a separate documentation commit.
 - [ ] Document setup, architecture, feature branches, SSR, sessions, API, design, testing,
       Docker, CI, deployment and limitations; verify links.
