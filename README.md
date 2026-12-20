@@ -993,19 +993,19 @@ Depends on `feature/products` and `feature/customers`.
 
 All paths below are under `layers/orders/`.
 
-- [ ] `nuxt.config.ts` -- register the order layer.
-- [ ] `app/types/orders.ts` -- order, item, customer and cart request/response types.
-- [ ] `app/services/cart.ts` -- get cart, add/update/remove item and clear cart.
-- [ ] `app/services/orders.ts` -- list, detail, bodyless checkout, update, status and delete.
-- [ ] `app/composables/useCart.ts`, `useOrders.ts`, `useOrderMutations.ts` -- cart and order queries and mutations.
-- [ ] `app/pages/orders/index.vue` -- flat table, page-limited filters and status badges.
-- [ ] `app/pages/orders/[id].vue` -- order number, status, customer, items and server total.
-- [ ] `app/components/OrderFormDialog.vue` -- cart preview and checkout on create; direct PUT on edit; handle null associations.
-- [ ] `app/components/OrderStatusDialog.vue` -- ADMIN status changes.
-- [ ] Use `api` for every cart and order endpoint; support adding and removing cart items.
-- [ ] Label the cart total as an estimate; show server `total_amount` after checkout and use direct PUT on edit.
-- [ ] Fetch all customer and product selector options across pages; validate positive integer quantities.
-- [ ] Tests: HTTP methods/bodies, status, cart, total, pagination, authorization and session changes.
+- [x] `nuxt.config.ts` -- register the order layer.
+- [x] `app/types/orders.ts` -- order, item, customer and cart request/response types.
+- [x] `app/services/cart.ts` -- get cart, add/update/remove item and clear cart.
+- [x] `app/services/orders.ts` -- list, detail, bodyless checkout, update, status and delete.
+- [x] `app/composables/useCart.ts`, `useOrders.ts`, `useOrderMutations.ts` -- cart and order queries and mutations.
+- [x] `app/pages/orders/index.vue` -- flat table, page-limited filters and status badges.
+- [x] `app/pages/orders/[id].vue` -- order number, status, customer, items and server total.
+- [x] `app/components/OrderFormDialog.vue` -- cart preview and checkout on create; direct PUT on edit; handle null associations.
+- [x] `app/components/OrderStatusDialog.vue` -- ADMIN status changes.
+- [x] Use `api` for every cart and order endpoint; support adding and removing cart items.
+- [x] Label the cart total as an estimate; show server `total_amount` after checkout and use direct PUT on edit.
+- [x] Fetch all customer and product selector options across pages; validate positive integer quantities.
+- [x] Tests: HTTP methods/bodies, status, cart, total, pagination, authorization and session changes.
 
 ## feature/docs
 
