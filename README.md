@@ -944,15 +944,15 @@ Depends on `feature/categories`.
 
 All paths below are under `layers/products/`.
 
-- [ ] `nuxt.config.ts` -- register the product layer.
-- [ ] `app/types/products.ts`, `app/services/products.ts` -- models and filtered list, detail and CRUD.
-- [ ] `app/composables/useProducts.ts`, `useProductMutations.ts` -- queries and mutations.
-- [ ] `app/pages/products/index.vue` -- paginated table and category, name and price filters; reset page and omit empty filters.
-- [ ] `app/pages/products/[id].vue` -- product information and images.
-- [ ] `app/components/ProductFormDialog.vue` -- category selector, positive price and 409 reload handling.
-- [ ] Use `publicApi` for reads and `api` for writes; fetch all category options across pages.
-- [ ] Format `unit_price` as currency, show images and primary image, and keep the form open on 409.
-- [ ] Tests: public SSR, filter parameters, complete category options, validation and conflicts.
+- [x] `nuxt.config.ts` -- register the product layer.
+- [x] `app/types/products.ts`, `app/services/products.ts` -- models and filtered list, detail and CRUD.
+- [x] `app/composables/useProducts.ts`, `useProductMutations.ts` -- queries and mutations.
+- [x] `app/pages/products/index.vue` -- paginated table and category, name and price filters; reset page and omit empty filters.
+- [x] `app/pages/products/[id].vue` -- product information and images.
+- [x] `app/components/ProductFormDialog.vue` -- category selector, positive price and 409 reload handling.
+- [x] Use `publicApi` for reads and `api` for writes; fetch all category options across pages.
+- [x] Format `unit_price` as currency, show images and primary image, and keep the form open on 409.
+- [x] Tests: public SSR, filter parameters, complete category options, validation and conflicts.
 
 ## feature/customers
 
